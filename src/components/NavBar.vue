@@ -1,62 +1,125 @@
 <template>
-  <!-- Emergency Button Area with Absolute Floating Layout -->
+  <!-- Floating emergency actions -->
   <div class="emergency-actions">
-    <button class="btn btn-danger me-2 fw-bold">SOS</button>
-    <!-- Quick Exit -->
-    <a href="https://www.google.com" class="btn btn-secondary fw-bold">Quick Exit</a>
+    <button class="btn-sos">SOS</button>
+    <a href="https://www.google.com" class="btn-quick-exit">Quick Exit</a>
   </div>
 
-  <!-- Responsive Navigation Bar -->
-  <nav class="navbar navbar-expand-lg navbar-light bg-light sidebar-nav shadow-sm">
-    <div class="container-fluid flex-lg-column align-items-lg-start px-4 pt-lg-4">
-      <router-link class="navbar-brand fw-bold fs-3 mb-lg-4" to="/">SafeSpace</router-link>
-      
-      <!-- Hamburger Menu Button for Mobile -->
-      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-        <span class="navbar-toggler-icon"></span>
-      </button>
+  <!-- Desktop Sidebar -->
+  <nav class="sidebar bg-white border-end shadow-sm d-none d-lg-flex flex-column p-4">
+    <router-link class="navbar-brand fw-bold fs-3 mb-5 text-dark text-decoration-none" to="/">
+      SafeSpace
+    </router-link>
+    
+    <ul class="nav flex-column w-100 gap-2">
+      <li class="nav-item">
+        <router-link class="nav-link custom-link" active-class="active-link" to="/">Home</router-link>
+      </li>
+      <li class="nav-item">
+        <router-link class="nav-link custom-link" active-class="active-link" to="/mood">Mood</router-link>
+      </li>
+      <li class="nav-item">
+        <router-link class="nav-link custom-link" active-class="active-link" to="/community">Community</router-link>
+      </li>
+      <li class="nav-item">
+        <router-link class="nav-link custom-link" active-class="active-link" to="/help">Help</router-link>
+      </li>
+      <li class="nav-item mt-4">
+        <router-link class="nav-link custom-link" active-class="active-link" to="/account">Account</router-link>
+      </li>
+    </ul>
+  </nav>
 
-      <div class="collapse navbar-collapse w-100" id="navbarNav">
-        <ul class="navbar-nav flex-column w-100 fs-5 mt-3 mt-lg-0">
-          <li class="nav-item mb-lg-2">
-            <router-link class="nav-link" active-class="active fw-bold text-primary" to="/">Home</router-link>
-          </li>
-          <li class="nav-item mb-lg-2">
-            <router-link class="nav-link" active-class="active fw-bold text-primary" to="/mood">Mood</router-link>
-          </li>
-          <li class="nav-item mb-lg-2">
-            <router-link class="nav-link" active-class="active fw-bold text-primary" to="/community">Community</router-link>
-          </li>
-          <li class="nav-item mb-lg-2">
-            <router-link class="nav-link" active-class="active fw-bold text-primary" to="/help">Help</router-link>
-          </li>
-          <li class="nav-item mt-lg-5">
-            <router-link class="nav-link text-secondary" active-class="active fw-bold text-dark" to="/account">Account</router-link>
-          </li>
-        </ul>
-      </div>
+  <!-- Mobile Topbar -->
+  <nav class="navbar navbar-light bg-white border-bottom fixed-top d-lg-none px-3 shadow-sm">
+    <router-link class="navbar-brand fw-bold" to="/">SafeSpace</router-link>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mobileMenu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse mt-3 pb-3" id="mobileMenu">
+      <ul class="navbar-nav">
+        <li class="nav-item"><router-link class="nav-link" to="/">Home</router-link></li>
+        <li class="nav-item"><router-link class="nav-link" to="/mood">Mood</router-link></li>
+        <li class="nav-item"><router-link class="nav-link" to="/community">Community</router-link></li>
+        <li class="nav-item"><router-link class="nav-link" to="/help">Help</router-link></li>
+        <li class="nav-item"><router-link class="nav-link" to="/account">Account</router-link></li>
+      </ul>
     </div>
   </nav>
 </template>
 
 <style scoped>
-
-.emergency-actions {
+/* Expanded sidebar */
+.sidebar {
+  width: 280px;
+  height: 100vh;
   position: fixed;
-  top: 15px;
-  right: 15px;
-  z-index: 1050; 
+  top: 0;
+  left: 0;
+  z-index: 1000;
 }
 
+/* Link styling */
+.custom-link {
+  color: #4a5568;
+  font-size: 1.15rem;
+  padding: 14px 24px;
+  border-radius: 10px;
+  transition: all 0.2s ease;
+}
+.custom-link:hover {
+  background-color: #f1f5f9;
+  color: #1e293b;
+}
+.active-link {
+  background-color: #e2e8f0 !important;
+  color: #0f172a !important;
+  font-weight: 700;
+}
 
-@media (min-width: 992px) {
-  .sidebar-nav {
-    width: 250px;
-    height: 100vh;
-    position: fixed;
-    top: 0;
-    left: 0;
-    align-items: flex-start;
-  }
+/* Floating button container */
+.emergency-actions {
+  position: fixed;
+  top: 30px;
+  right: 50px;
+  z-index: 1050;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+/* SOS Button - Large, rounded, red */
+.btn-sos {
+  background-color: #ef4444;
+  color: white;
+  border: none;
+  border-radius: 50px; 
+  padding: 12px 32px;
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: 1px;
+  box-shadow: 0 4px 15px rgba(239, 68, 68, 0.4);
+  transition: transform 0.2s, background-color 0.2s;
+}
+.btn-sos:hover {
+  background-color: #dc2626;
+  transform: scale(1.05);
+}
+
+/* Quick Exit Button - Slightly smaller, dark gray */
+.btn-quick-exit {
+  background-color: #475569;
+  color: white;
+  text-decoration: none;
+  border-radius: 8px;
+  padding: 10px 22px;
+  font-size: 1rem;
+  font-weight: 600;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  transition: background-color 0.2s;
+}
+.btn-quick-exit:hover {
+  background-color: #334155;
+  color: white;
 }
 </style>

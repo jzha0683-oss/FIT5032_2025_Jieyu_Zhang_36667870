@@ -1,8 +1,8 @@
 <template>
-  <div class="app-wrapper">
+  <div class="app-layout">
     <NavBar />
     
-    
+    <!-- Main content container -->
     <main class="main-content">
       <router-view></router-view>
     </main>
@@ -15,24 +15,31 @@ import NavBar from './components/NavBar.vue'
 </script>
 
 <style>
-
+/* Global reset and background */
 body {
-  background-color: #f8f9fa;
+  background-color: #f8fafc;
   margin: 0;
   padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
 }
 
-.main-content {
-  padding-top: 70px; 
+.app-layout {
+  display: flex;
   min-height: 100vh;
 }
 
+/* Push content to the right of the expanded sidebar */
+.main-content {
+  flex-grow: 1;
+  padding: 40px 50px;
+  margin-left: 280px; 
+}
 
-@media (min-width: 992px) {
+/* Mobile responsive adjustments */
+@media (max-width: 991px) {
   .main-content {
-    margin-left: 250px;
-    padding-top: 20px; 
-    padding-right: 20px;
+    margin-left: 0;
+    padding: 90px 20px 30px 20px; 
   }
 }
 </style>

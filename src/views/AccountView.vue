@@ -1,73 +1,95 @@
 <template>
-  <div class="container-fluid mb-5">
-    <div class="mb-4">
-      <h1 class="fw-bold">Account</h1>
-      <p class="text-muted">Manage your secure setup, privacy controls, and anonymous profile.</p>
+  <div class="container-fluid p-0">
+    <div class="mb-5">
+      <h1 class="fw-bold fs-2 text-dark">Account</h1>
+      <p class="text-secondary fs-6 mt-2">Manage your secure setup, privacy controls, and anonymous profile.</p>
     </div>
 
     <div class="row g-4 mb-4">
-      <!-- Authentication Settings -->
-      <div class="col-12 col-md-6">
-        <div class="card shadow-sm h-100">
-          <div class="card-body">
-            <h5 class="card-title fw-bold">Auth Settings</h5>
-            <p class="small text-muted mb-1">Status: Anonymous (Incognito)</p>
-            <p class="small text-muted mb-4">User: Student_#104</p>
+      <!-- Auth Card -->
+      <div class="col-12 col-xl-6">
+        <div class="card border-0 shadow-sm rounded-4 h-100">
+          <div class="card-body p-4">
+            <h5 class="fw-bold mb-4">Auth Settings</h5>
             
-            <div class="d-flex gap-3 mb-3">
-              <button class="btn btn-light border w-50 fw-bold">Register</button>
-              <button class="btn btn-light border w-50 fw-bold">Login</button>
+            <div v-if="currentUser">
+              <p class="text-success mb-2 fw-bold fs-5">Status: Logged In</p>
+              <p class="text-secondary mb-2 fs-6">User: {{ currentUser.username }}</p>
+              <p class="text-secondary mb-4 fs-6">Role: <span class="badge bg-dark px-3 py-2 ms-2">{{ currentUser.role }}</span></p>
+              <button class="btn btn-outline-danger px-5 py-2 rounded-pill fw-bold" @click="logout">Logout</button>
             </div>
-            <button class="btn btn-outline-secondary w-100">[ Firebase Login ]</button>
+
+            <div v-else>
+              <p class="text-secondary mb-4 fw-medium">Status: Anonymous (Incognito)</p>
+              <div class="mb-3">
+                <input type="text" v-model="authForm.username" class="form-control bg-light border-0 p-3 rounded-3" placeholder="Username (Anonymous)">
+              </div>
+              <div class="mb-3">
+                <input type="password" v-model="authForm.password" class="form-control bg-light border-0 p-3 rounded-3" placeholder="Password">
+              </div>
+              <div class="mb-4">
+                <select v-model="authForm.role" class="form-select bg-light border-0 p-3 rounded-3 text-secondary">
+                  <option value="student">Student (Default)</option>
+                  <option value="counselor">Counselor / Admin</option>
+                </select>
+              </div>
+              
+              <div v-if="authError" class="text-danger small mb-3 fw-bold">{{ authError }}</div>
+              
+              <div class="d-flex gap-3 mb-4">
+                <button class="btn btn-dark w-50 py-3 rounded-3 fw-bold shadow-sm" @click="register">Register</button>
+                <button class="btn btn-primary w-50 py-3 rounded-3 fw-bold shadow-sm" @click="login">Login</button>
+              </div>
+            </div>
           </div>
         </div>
       </div>
 
-      <!-- Privacy Control-->
-      <div class="col-12 col-md-6">
-        <div class="card shadow-sm h-100">
-          <div class="card-body">
-            <h5 class="card-title fw-bold">Privacy Controls</h5>
+      <!-- Privacy Card -->
+      <div class="col-12 col-xl-6">
+        <div class="card border-0 shadow-sm rounded-4 h-100">
+          <div class="card-body p-4">
+            <h5 class="fw-bold mb-4">Privacy Controls</h5>
             
-            <div class="form-check form-switch mb-3 mt-3 bg-light p-2 rounded">
-              <input class="form-check-input ms-0 me-2" type="checkbox" id="notificationToggle">
-              <label class="form-check-label" for="notificationToggle">Notifications</label>
+            <div class="d-flex justify-content-between align-items-center bg-light p-4 rounded-4 mb-4">
+              <span class="text-dark fw-medium">Notifications (Toggle)</span>
+              <div class="form-check form-switch m-0">
+                <input class="form-check-input fs-4 cursor-pointer" type="checkbox" role="switch">
+              </div>
             </div>
             
-            <div class="bg-light p-2 rounded mb-3 text-muted">
+            <div class="bg-light p-4 rounded-4 mb-4 text-secondary fw-medium">
               Data Logs (Innov.)
             </div>
             
-            <!-- Data Wipe Button -->
-            <button class="btn btn-outline-danger w-100 fw-bold" @click="wipeData">Wipe Data</button>
+            <button class="btn btn-outline-danger px-5 py-3 rounded-4 fw-bold w-100" @click="wipeData">Wipe Local Data</button>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- Profile (Optional) -->
-    <div class="card shadow-sm">
-      <div class="card-body">
-        <h5 class="card-title fw-bold">Profile (Optional)</h5>
-        <p class="text-muted small">Public (but anonymous) setup.</p>
+    <!-- Optional Profile -->
+    <div class="card border-0 shadow-sm rounded-4">
+      <div class="card-body p-4">
+        <h5 class="fw-bold mb-2">Profile (Optional)</h5>
+        <p class="text-secondary small mb-4">Public (but anonymous) setup.</p>
         
         <form @submit.prevent="saveProfile">
-          <div class="row g-3 mb-3">
-            <div class="col-sm-6">
-              <input type="text" v-model="profile.alias" class="form-control" placeholder="Alias: e.g. SilentWolf">
-              <div v-if="aliasError" class="text-danger small mt-1">{{ aliasError }}</div>
+          <div class="row g-3 mb-4">
+            <div class="col-md-4">
+              <input type="text" class="form-control bg-light border-0 p-3 rounded-3" placeholder="Alias: e.g. SilentWolf">
             </div>
-            <div class="col-sm-2">
-              <input type="number" v-model="profile.age" class="form-control" placeholder="Age: 16">
+            <div class="col-md-2">
+              <input type="number" class="form-control bg-light border-0 p-3 rounded-3" placeholder="Age: 16">
             </div>
-            <div class="col-sm-4">
-              <input type="text" v-model="profile.school" class="form-control" placeholder="School: (Optional)">
+            <div class="col-md-6">
+              <input type="text" class="form-control bg-light border-0 p-3 rounded-3" placeholder="School: (Optional)">
             </div>
           </div>
-          <div class="mb-3">
-            <textarea v-model="profile.bio" class="form-control" rows="2" placeholder="Public Bio: (No identifying details)..."></textarea>
+          <div class="mb-4">
+            <textarea class="form-control bg-light border-0 p-3 rounded-3" rows="3" placeholder="Public Bio: (No identifying details)..."></textarea>
           </div>
-          <button type="submit" class="btn btn-primary px-4">Save</button>
+          <button type="submit" class="btn btn-primary px-5 py-3 rounded-pill shadow-sm fw-bold">Save Profile</button>
         </form>
       </div>
     </div>
@@ -75,32 +97,57 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, onMounted } from 'vue'
 
-const profile = ref({
-  alias: '',
-  age: '',
-  school: '',
-  bio: ''
+const currentUser = ref(null)
+const authError = ref('')
+const authForm = ref({ username: '', password: '', role: 'student' })
+
+// Verify session on mount
+onMounted(() => {
+  const user = localStorage.getItem('safespace_user')
+  if (user) currentUser.value = JSON.parse(user)
 })
 
-const aliasError = ref('')
-
-// BR B.1: Alias Validation Logic
-const saveProfile = () => {
-  if (profile.value.alias.length > 0 && profile.value.alias.length < 3) {
-    aliasError.value = 'Alias must be at least 3 characters long.'
+// Handle registration
+const register = () => {
+  if (authForm.value.username.length < 3) {
+    authError.value = 'Username must be at least 3 characters.'
     return
   }
-  aliasError.value = ''
-  alert('Profile saved securely!')
+  const newUser = { ...authForm.value }
+  localStorage.setItem('safespace_db_user', JSON.stringify(newUser)) 
+  authError.value = 'Registered successfully! Please login.'
 }
 
-// Data Wipe Logic
-const wipeData = () => {
-  if(confirm('Are you sure you want to permanently wipe all local logs? This cannot be undone.')){
-    localStorage.removeItem('safespace_logs')
-    alert('All local data has been wiped.')
+// Handle login
+const login = () => {
+  const savedUser = JSON.parse(localStorage.getItem('safespace_db_user'))
+  if (!savedUser || savedUser.username !== authForm.value.username || savedUser.password !== authForm.value.password) {
+    authError.value = 'Invalid username or password.'
+    return
   }
+  localStorage.setItem('safespace_user', JSON.stringify(savedUser))
+  currentUser.value = savedUser
+  authError.value = ''
+}
+
+// Handle logout
+const logout = () => {
+  localStorage.removeItem('safespace_user')
+  currentUser.value = null
+}
+
+// Destructive action
+const wipeData = () => {
+  if(confirm('Wipe all local logs? This cannot be undone.')){
+    localStorage.removeItem('safespace_logs')
+    alert('Local data wiped completely.')
+  }
+}
+
+// Save mock profile
+const saveProfile = () => {
+  alert('Profile updated securely!')
 }
 </script>
