@@ -1,11 +1,11 @@
 <template>
-  <!-- Floating emergency actions -->
+  <!-- Floating emergency actions (Restored original UI) -->
   <div class="emergency-actions">
-    <button class="btn-sos">SOS</button>
+    <button class="btn-sos" @click="triggerCustomSOS">SOS</button>
     <a href="https://www.google.com" class="btn-quick-exit">Quick Exit</a>
   </div>
 
-  <!-- Desktop Sidebar -->
+  <!-- Desktop Sidebar (Restored original UI) -->
   <nav class="sidebar bg-white border-end shadow-sm d-none d-lg-flex flex-column p-4">
     <router-link class="navbar-brand fw-bold fs-3 mb-5 text-dark text-decoration-none" to="/">
       SafeSpace
@@ -30,7 +30,7 @@
     </ul>
   </nav>
 
-  <!-- Mobile Topbar -->
+  <!-- Mobile Topbar (Restored original UI) -->
   <nav class="navbar navbar-light bg-white border-bottom fixed-top d-lg-none px-3 shadow-sm">
     <router-link class="navbar-brand fw-bold" to="/">SafeSpace</router-link>
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mobileMenu">
@@ -47,6 +47,22 @@
     </div>
   </nav>
 </template>
+
+<script setup>
+// SOS Logic: Allows user to input their custom safe website
+const triggerCustomSOS = () => {
+  let customUrl = prompt("EMERGENCY EXIT:\nEnter the website URL you want to escape to (e.g., google.com):", "https://www.google.com")
+  
+  if (customUrl) {
+    // Ensure URL has http/https format for successful redirect
+    if (!customUrl.startsWith('http://') && !customUrl.startsWith('https://')) {
+      customUrl = 'https://' + customUrl
+    }
+    // Overwrite history and escape
+    window.location.replace(customUrl)
+  }
+}
+</script>
 
 <style scoped>
 /* Expanded sidebar */

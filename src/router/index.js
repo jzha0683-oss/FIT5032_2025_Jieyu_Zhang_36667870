@@ -1,10 +1,12 @@
+// src/router/index.js
 import { createRouter, createWebHistory } from 'vue-router'
 import HomeView from '../views/HomeView.vue'
 import MoodView from '../views/MoodView.vue'
 import CommunityView from '../views/CommunityView.vue'
 import HelpView from '../views/HelpView.vue'
 import AccountView from '../views/AccountView.vue'
-import LoginView from '../views/LoginView.vue' // Import Login
+import LoginView from '../views/LoginView.vue'
+import { secureLoad } from '../utils/security'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -18,14 +20,14 @@ const router = createRouter({
   ]
 })
 
-// BR C.1 & C.2: Route Guard for Authentication
+// Route Guard
 router.beforeEach((to, from, next) => {
-  const isAuthenticated = localStorage.getItem('safespace_user')
+  const session = secureLoad('safespace_session')
 
-  if (to.meta.requiresAuth && !isAuthenticated) {
-    next('/login') // Force redirect to login if not authenticated
-  } else if (to.name === 'login' && isAuthenticated) {
-    next('/') // Prevent going back to login if already logged in
+  if (to.meta.requiresAuth && !session) {
+    next('/login')
+  } else if (to.name === 'login' && session) {
+    next('/')
   } else {
     next()
   }

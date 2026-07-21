@@ -1,8 +1,7 @@
 <template>
   <div class="container-fluid p-0">
-    <h1 class="fw-bold fs-2 text-dark mb-4">Mood</h1>
+    <h1 class="fw-bold fs-2 text-dark mb-4">Mood (Private Log)</h1>
 
-    <!-- Input Section -->
     <div class="card border-0 shadow-sm rounded-4 mb-4">
       <div class="card-body p-4">
         <h5 class="fw-bold mb-4">Check-in</h5>
@@ -18,20 +17,18 @@
         </div>
 
         <div class="mb-4">
-          <label class="form-label text-secondary fw-medium">Journal (Encrypted):</label>
+          <label class="form-label text-secondary fw-medium">Journal (Encrypted Storage):</label>
           <textarea v-model="journalText" class="form-control bg-light border-0 p-3 rounded-3" rows="4" placeholder="Type your thoughts here..."></textarea>
         </div>
         
-        <button class="btn btn-primary px-5 py-2 rounded-pill shadow-sm fw-bold" @click="saveMoodLog">Save to Local Device</button>
+        <button class="btn btn-primary px-5 py-2 rounded-pill shadow-sm fw-bold" @click="saveMoodLog">Secure Save</button>
       </div>
     </div>
 
-    <!-- History Section -->
     <div class="card border-0 shadow-sm rounded-4">
       <div class="card-body p-4">
         <div class="d-flex justify-content-between align-items-center mb-4">
-          <h5 class="fw-bold m-0">Analytics & History</h5>
-          <button class="btn btn-success btn-sm px-4 py-2 rounded-pill fw-bold">Export Data</button>
+          <h5 class="fw-bold m-0">Personal History</h5>
         </div>
         
         <ul class="list-group list-group-flush">
@@ -53,19 +50,29 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
+import { secureSave, secureLoad } from '../utils/security'
 
 const selectedMood = ref('')
 const journalText = ref('')
 const errorMessage = ref('')
 const moodLogs = ref([])
+let storageKey = ''
 
-// Load existing logs
+const sanitizeHTML = (str) => {
+  return str.replace(/[&<>'"]/g, 
+    tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag)
+  )
+}
+
 onMounted(() => {
-  const savedLogs = localStorage.getItem('safespace_logs')
-  if (savedLogs) moodLogs.value = JSON.parse(savedLogs)
+  const session = secureLoad('safespace_session')
+  if (session) {
+    storageKey = `safespace_logs_${session.username}`
+    const savedLogs = secureLoad(storageKey)
+    if (savedLogs) moodLogs.value = savedLogs
+  }
 })
 
-// Validate and save
 const saveMoodLog = () => {
   if (!selectedMood.value) {
     errorMessage.value = 'Please select an emotion before saving.'
@@ -73,17 +80,18 @@ const saveMoodLog = () => {
   }
   errorMessage.value = ''
   
+  const sanitizedText = sanitizeHTML(journalText.value)
+
   const newLog = {
     id: Date.now(),
     mood: selectedMood.value,
-    text: journalText.value,
+    text: sanitizedText,
     date: new Date().toLocaleString()
   }
   
   moodLogs.value.unshift(newLog)
-  localStorage.setItem('safespace_logs', JSON.stringify(moodLogs.value))
+  secureSave(storageKey, moodLogs.value)
   
-  // Reset form
   selectedMood.value = ''
   journalText.value = ''
 }

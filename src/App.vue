@@ -1,17 +1,24 @@
 <template>
-  <div class="app-layout">
+  <div v-if="!isLoginPage" class="app-layout">
     <NavBar />
     
-    <!-- Main content container -->
+    <!-- Main content container pushes to the right of the sidebar -->
     <main class="main-content">
       <router-view></router-view>
     </main>
   </div>
+  
+  <!-- Render ONLY the login component if on the login route -->
+  <router-view v-else />
 </template>
 
 <script setup>
-import { RouterView } from 'vue-router'
+import { computed } from 'vue'
+import { useRoute, RouterView } from 'vue-router'
 import NavBar from './components/NavBar.vue'
+
+const route = useRoute()
+const isLoginPage = computed(() => route.name === 'login')
 </script>
 
 <style>

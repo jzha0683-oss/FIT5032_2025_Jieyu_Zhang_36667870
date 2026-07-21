@@ -7,7 +7,7 @@
       </div>
 
       <div class="mb-4">
-        <label class="form-label fw-medium text-secondary">Username</label>
+        <label class="form-label fw-medium text-secondary">Username (Alphanumeric only)</label>
         <input type="text" v-model="authForm.username" class="form-control bg-light border-0 p-3 rounded-3" placeholder="Enter anonymous ID">
       </div>
       
@@ -25,6 +25,7 @@
       </div>
 
       <div v-if="authError" class="text-danger small mb-4 fw-bold text-center">{{ authError }}</div>
+      <div v-if="authSuccess" class="text-success small mb-4 fw-bold text-center">{{ authSuccess }}</div>
 
       <div v-if="!isRegistering">
         <button class="btn btn-primary w-100 py-3 rounded-3 fw-bold shadow-sm mb-3" @click="login">Secure Login</button>
@@ -46,38 +47,63 @@
 <script setup>
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
+import { secureSave, secureLoad } from '../utils/security'
 
 const router = useRouter()
 const isRegistering = ref(false)
 const authError = ref('')
+const authSuccess = ref('')
 const authForm = ref({ username: '', password: '', role: 'student' })
 
+const isValidUsername = (str) => /^[a-zA-Z0-9_]+$/.test(str)
+
 const register = () => {
-  // BR B.1: Validation 1 (Length check)
+  authError.value = ''
+  authSuccess.value = ''
+  
   if (authForm.value.username.length < 3) {
     authError.value = 'Username must be at least 3 characters.'
     return
   }
-  // BR B.1: Validation 2 (Empty check)
+  if (!isValidUsername(authForm.value.username)) {
+    authError.value = 'Security Alert: Username can only contain letters, numbers, and underscores.'
+    return
+  }
   if (!authForm.value.password) {
     authError.value = 'Password cannot be empty.'
     return
   }
 
+  const users = secureLoad('safespace_users') || []
+  
+  const userExists = users.some(u => u.username === authForm.value.username)
+  if (userExists) {
+    authError.value = 'Username already exists. Please choose another.'
+    return
+  }
+
   const newUser = { ...authForm.value }
-  localStorage.setItem('safespace_db_user', JSON.stringify(newUser)) 
-  authError.value = 'Registered successfully! Please login.'
+  users.push(newUser)
+  secureSave('safespace_users', users) 
+  
+  authSuccess.value = 'Registered successfully! Please login.'
   isRegistering.value = false
+  authForm.value.password = ''
 }
 
 const login = () => {
-  const savedUser = JSON.parse(localStorage.getItem('safespace_db_user'))
-  if (!savedUser || savedUser.username !== authForm.value.username || savedUser.password !== authForm.value.password) {
+  authError.value = ''
+  authSuccess.value = ''
+
+  const users = secureLoad('safespace_users') || []
+  const validUser = users.find(u => u.username === authForm.value.username && u.password === authForm.value.password)
+
+  if (!validUser) {
     authError.value = 'Invalid username or password.'
     return
   }
-  // Set session and redirect
-  localStorage.setItem('safespace_user', JSON.stringify(savedUser))
+  
+  secureSave('safespace_session', { username: validUser.username, role: validUser.role })
   router.push('/')
 }
 </script>
