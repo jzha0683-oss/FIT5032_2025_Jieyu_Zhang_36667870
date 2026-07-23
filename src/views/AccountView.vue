@@ -6,7 +6,7 @@
     </div>
 
     <div class="row g-4 mb-4">
-      <!-- Auth Card -->
+      <!-- Auth Settings -->
       <div class="col-12 col-xl-6">
         <div class="card border-0 shadow-sm rounded-4 h-100">
           <div class="card-body p-4">
@@ -22,7 +22,7 @@
         </div>
       </div>
 
-      <!-- Privacy Card -->
+      <!-- Privacy Controls -->
       <div class="col-12 col-xl-6">
         <div class="card border-0 shadow-sm rounded-4 h-100">
           <div class="card-body p-4">
@@ -45,7 +45,26 @@
       </div>
     </div>
 
-    <!-- Optional Profile (Restored original UI element) -->
+    <!-- Admin User Management Dashboard -->
+    <div v-if="currentUser && currentUser.role === 'admin'" class="card border-0 shadow-sm rounded-4 border-danger mb-4">
+      <div class="card-body p-4">
+        <h5 class="fw-bold text-danger mb-2">System Database (Admin Only)</h5>
+        <p class="text-secondary small mb-4">View and manage all encrypted accounts registered on this device.</p>
+        
+        <ul class="list-group">
+          <li v-for="user in allUsers" :key="user.username" class="list-group-item d-flex justify-content-between align-items-center bg-light mb-2 rounded-3 border-0 p-3">
+            <div>
+              <span class="fw-bold me-3">{{ user.username }}</span>
+              <span class="badge bg-secondary">{{ user.role }}</span>
+            </div>
+            <button class="btn btn-sm btn-danger fw-bold" @click="deleteUser(user.username)">Terminate Account</button>
+          </li>
+          <li v-if="allUsers.length === 0" class="list-group-item bg-light border-0 text-muted">No student accounts found.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Optional Profile -->
     <div class="card border-0 shadow-sm rounded-4">
       <div class="card-body p-4">
         <h5 class="fw-bold mb-2">Profile (Optional)</h5>
@@ -53,15 +72,9 @@
         
         <form @submit.prevent="saveProfile">
           <div class="row g-3 mb-4">
-            <div class="col-md-4">
-              <input type="text" class="form-control bg-light border-0 p-3 rounded-3" placeholder="Alias: e.g. SilentWolf">
-            </div>
-            <div class="col-md-2">
-              <input type="number" class="form-control bg-light border-0 p-3 rounded-3" placeholder="Age: 16">
-            </div>
-            <div class="col-md-6">
-              <input type="text" class="form-control bg-light border-0 p-3 rounded-3" placeholder="School: (Optional)">
-            </div>
+            <div class="col-md-4"><input type="text" class="form-control bg-light border-0 p-3 rounded-3" placeholder="Alias: e.g. SilentWolf"></div>
+            <div class="col-md-2"><input type="number" class="form-control bg-light border-0 p-3 rounded-3" placeholder="Age: 16"></div>
+            <div class="col-md-6"><input type="text" class="form-control bg-light border-0 p-3 rounded-3" placeholder="School: (Optional)"></div>
           </div>
           <div class="mb-4">
             <textarea class="form-control bg-light border-0 p-3 rounded-3" rows="3" placeholder="Public Bio: (No identifying details)..."></textarea>
@@ -76,32 +89,42 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { secureLoad } from '../utils/security'
+import { secureSave, secureLoad, secureLoadSession } from '../utils/security'
 
 const router = useRouter()
 const currentUser = ref(null)
+const allUsers = ref([])
 
 onMounted(() => {
-  const session = secureLoad('safespace_session')
-  if (session) currentUser.value = session
+  const session = secureLoadSession('safespace_session')
+  if (session) {
+    currentUser.value = session
+    if (session.role === 'admin') {
+      allUsers.value = secureLoad('safespace_users') || []
+    }
+  }
 })
 
+const deleteUser = (targetUsername) => {
+  if(confirm(`Are you sure you want to terminate the account for ${targetUsername}?`)) {
+    allUsers.value = allUsers.value.filter(u => u.username !== targetUsername)
+    secureSave('safespace_users', allUsers.value)
+    localStorage.removeItem(btoa(encodeURIComponent(`safespace_logs_${targetUsername}`)))
+  }
+}
+
 const logout = () => {
-  // Destroy session safely
-  localStorage.removeItem('safespace_session')
+  sessionStorage.removeItem('safespace_session')
   router.push('/login')
 }
 
 const wipeData = () => {
   if(confirm('Wipe all local encrypted logs? This cannot be undone.')){
-    // Clearing the entire local storage to reset everything
     localStorage.clear()
     alert('Local data wiped completely. Logging out.')
     router.push('/login')
   }
 }
 
-const saveProfile = () => {
-  alert('Public profile details saved securely!')
-}
+const saveProfile = () => alert('Public profile details saved securely!')
 </script>

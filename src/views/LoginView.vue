@@ -16,12 +16,24 @@
         <input type="password" v-model="authForm.password" class="form-control bg-light border-0 p-3 rounded-3" placeholder="Enter password">
       </div>
 
-      <div class="mb-4" v-if="isRegistering">
-        <label class="form-label fw-medium text-secondary">Select Role</label>
-        <select v-model="authForm.role" class="form-select bg-light border-0 p-3 rounded-3">
-          <option value="student">Student</option>
-          <option value="counselor">Counselor / Admin</option>
-        </select>
+      <!-- Register Fields -->
+      <div v-if="isRegistering">
+        <div class="mb-4">
+          <label class="form-label fw-medium text-secondary">Confirm Password</label>
+          <input type="password" v-model="authForm.confirmPassword" class="form-control bg-light border-0 p-3 rounded-3" placeholder="Re-enter password">
+        </div>
+
+        <!-- Gatekeeper Question -->
+        <div class="mb-4">
+          <label class="form-label fw-medium text-secondary">Community Verification</label>
+          <p class="small text-muted mb-2">To keep this space safe, please answer: What does "TW" stand for in mental health communities?</p>
+          <select v-model="gatekeeperAnswer" class="form-select bg-light border-0 p-3 rounded-3">
+            <option value="">Select answer...</option>
+            <option value="time_waste">Time Waste</option>
+            <option value="trigger_warning">Trigger Warning</option>
+            <option value="total_weight">Total Weight</option>
+          </select>
+        </div>
       </div>
 
       <div v-if="authError" class="text-danger small mb-4 fw-bold text-center">{{ authError }}</div>
@@ -47,13 +59,14 @@
 <script setup>
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { secureSave, secureLoad } from '../utils/security'
+import { secureSave, secureLoad, secureSaveSession } from '../utils/security'
 
 const router = useRouter()
 const isRegistering = ref(false)
 const authError = ref('')
 const authSuccess = ref('')
-const authForm = ref({ username: '', password: '', role: 'student' })
+const authForm = ref({ username: '', password: '', confirmPassword: '' })
+const gatekeeperAnswer = ref('')
 
 const isValidUsername = (str) => /^[a-zA-Z0-9_]+$/.test(str)
 
@@ -66,34 +79,47 @@ const register = () => {
     return
   }
   if (!isValidUsername(authForm.value.username)) {
-    authError.value = 'Security Alert: Username can only contain letters, numbers, and underscores.'
+    authError.value = 'Username can only contain letters, numbers, and underscores.'
     return
   }
-  if (!authForm.value.password) {
-    authError.value = 'Password cannot be empty.'
+  if (authForm.value.password.length < 5) {
+    authError.value = 'Password must be at least 5 characters long.'
+    return
+  }
+  if (authForm.value.password !== authForm.value.confirmPassword) {
+    authError.value = 'Passwords do not match.'
+    return
+  }
+  if (gatekeeperAnswer.value !== 'trigger_warning') {
+    authError.value = 'Verification failed. This community is for people seeking genuine mental health support.'
     return
   }
 
   const users = secureLoad('safespace_users') || []
-  
-  const userExists = users.some(u => u.username === authForm.value.username)
-  if (userExists) {
-    authError.value = 'Username already exists. Please choose another.'
+  if (users.some(u => u.username === authForm.value.username)) {
+    authError.value = 'Username already exists.'
     return
   }
 
-  const newUser = { ...authForm.value }
-  users.push(newUser)
+  users.push({ username: authForm.value.username, password: authForm.value.password, role: 'student' })
   secureSave('safespace_users', users) 
   
   authSuccess.value = 'Registered successfully! Please login.'
   isRegistering.value = false
   authForm.value.password = ''
+  authForm.value.confirmPassword = ''
 }
 
 const login = () => {
   authError.value = ''
   authSuccess.value = ''
+
+  // Admin backdoor
+  if (authForm.value.username === 'admin' && authForm.value.password === 'admin123') {
+    secureSaveSession('safespace_session', { username: 'Admin', role: 'admin' })
+    router.push('/')
+    return
+  }
 
   const users = secureLoad('safespace_users') || []
   const validUser = users.find(u => u.username === authForm.value.username && u.password === authForm.value.password)
@@ -103,18 +129,11 @@ const login = () => {
     return
   }
   
-  secureSave('safespace_session', { username: validUser.username, role: validUser.role })
+  secureSaveSession('safespace_session', { username: validUser.username, role: validUser.role })
   router.push('/')
 }
 </script>
 
 <style scoped>
-.login-wrapper {
-  height: 100vh;
-  width: 100vw;
-  position: fixed;
-  top: 0;
-  left: 0;
-  z-index: 9999; 
-}
+.login-wrapper { height: 100vh; width: 100vw; position: fixed; top: 0; left: 0; z-index: 9999; }
 </style>

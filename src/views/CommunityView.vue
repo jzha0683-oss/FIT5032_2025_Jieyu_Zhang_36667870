@@ -30,9 +30,39 @@
                 <h6 class="fw-bold mb-0 text-dark">{{ post.author }}</h6>
                 <small class="text-muted">{{ post.date }}</small>
               </div>
-              <span v-if="post.role === 'counselor'" class="badge bg-danger ms-auto px-3 py-2 rounded-pill">Verified Counselor</span>
+              <span v-if="post.role === 'admin'" class="badge bg-danger ms-auto px-3 py-2 rounded-pill">System Admin</span>
             </div>
-            <p class="text-secondary lh-lg mb-0">{{ post.text }}</p>
+            
+            <p class="text-secondary lh-lg mb-4">{{ post.text }}</p>
+
+            <!-- Interaction Bar -->
+            <div class="d-flex align-items-center gap-3 border-top pt-3">
+              <button class="btn btn-sm rounded-pill fw-medium px-3" :class="post.likes.includes(currentUser.username) ? 'btn-danger' : 'btn-outline-danger'" @click="toggleLike(post)">
+                <span v-if="post.likes.includes(currentUser.username)">❤️ Liked ({{ post.likes.length }})</span>
+                <span v-else>🤍 Like ({{ post.likes.length }})</span>
+              </button>
+              
+              <button class="btn btn-sm btn-outline-secondary rounded-pill fw-medium px-3" @click="post.showReply = !post.showReply">
+                💬 Reply ({{ post.replies.length }})
+              </button>
+
+              <button v-if="currentUser.role === 'admin'" class="btn btn-sm btn-dark rounded-pill fw-medium px-3 ms-auto" @click="deletePost(post.id)">
+                🗑️ Admin Delete
+              </button>
+            </div>
+
+            <!-- Replies Section -->
+            <div v-if="post.showReply" class="mt-4 bg-light p-3 rounded-3">
+              <div v-for="reply in post.replies" :key="reply.date" class="mb-3 border-bottom pb-2">
+                <span class="fw-bold text-dark small me-2">{{ reply.author }}:</span>
+                <span class="text-secondary small">{{ reply.text }}</span>
+              </div>
+              
+              <div class="d-flex gap-2 mt-2">
+                <input type="text" v-model="post.tempReply" class="form-control form-control-sm border-0 rounded-pill px-3" placeholder="Write a reply...">
+                <button class="btn btn-sm btn-primary rounded-pill px-3 fw-bold" @click="submitReply(post)">Send</button>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -45,22 +75,28 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
-import { secureSave, secureLoad } from '../utils/security'
+import { secureSave, secureLoad, secureLoadSession } from '../utils/security'
 
 const posts = ref([])
 const newPostText = ref('')
 const currentUser = ref(null)
 
 onMounted(() => {
-  currentUser.value = secureLoad('safespace_session')
+  currentUser.value = secureLoadSession('safespace_session')
   const savedPosts = secureLoad('safespace_community_posts')
-  if (savedPosts) posts.value = savedPosts
+  if (savedPosts) {
+    posts.value = savedPosts.map(p => ({
+      ...p, 
+      likes: p.likes || [], 
+      replies: p.replies || [],
+      showReply: false,
+      tempReply: ''
+    }))
+  }
 })
 
 const sanitizeHTML = (str) => {
-  return str.replace(/[&<>'"]/g, 
-    tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag)
-  )
+  return str.replace(/[&<>'"]/g, tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag))
 }
 
 const publishPost = () => {
@@ -71,11 +107,41 @@ const publishPost = () => {
     author: currentUser.value.username,
     role: currentUser.value.role,
     text: sanitizeHTML(newPostText.value),
-    date: new Date().toLocaleDateString()
+    date: new Date().toLocaleString(),
+    likes: [],
+    replies: []
   }
 
   posts.value.unshift(newPost)
   secureSave('safespace_community_posts', posts.value)
   newPostText.value = ''
+}
+
+const toggleLike = (post) => {
+  const userIndex = post.likes.indexOf(currentUser.value.username)
+  if (userIndex === -1) {
+    post.likes.push(currentUser.value.username)
+  } else {
+    post.likes.splice(userIndex, 1)
+  }
+  secureSave('safespace_community_posts', posts.value)
+}
+
+const submitReply = (post) => {
+  if (!post.tempReply.trim()) return
+  post.replies.push({
+    author: currentUser.value.username,
+    text: sanitizeHTML(post.tempReply),
+    date: Date.now()
+  })
+  post.tempReply = ''
+  secureSave('safespace_community_posts', posts.value)
+}
+
+const deletePost = (id) => {
+  if(confirm("Admin Override: Delete this post?")) {
+    posts.value = posts.value.filter(p => p.id !== id)
+    secureSave('safespace_community_posts', posts.value)
+  }
 }
 </script>

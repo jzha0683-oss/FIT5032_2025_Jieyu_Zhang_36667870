@@ -3,7 +3,7 @@
     <h1 class="fw-bold fs-2 text-dark mb-4">Help & Support</h1>
 
     <div class="row g-4 mb-4">
-      <!-- Rating Feature for BR C.3 -->
+      <!-- Rating Feature -->
       <div class="col-12 col-xl-4">
         <div class="card border-0 shadow-sm rounded-4 h-100">
           <div class="card-body p-4 text-center">
@@ -11,14 +11,23 @@
             
             <div class="display-4 fw-bold text-dark mb-2">{{ averageRating }}</div>
             <div class="text-warning fs-4 mb-2">★★★★★</div>
-            <p class="text-secondary small mb-4">Based on {{ totalRatings }} reviews</p>
+            <p class="text-secondary small mb-4">Based on {{ totalRatings }} user reviews</p>
             
-            <div class="d-flex justify-content-center gap-2 mb-3">
-              <button class="btn btn-outline-warning rounded-circle" style="width: 45px; height: 45px;" v-for="star in 5" :key="star" @click="submitRating(star)">
-                {{ star }}
-              </button>
+            <div class="bg-light p-3 rounded-3 mb-3">
+              <p class="small text-muted mb-2" v-if="userCurrentScore">You rated this: {{ userCurrentScore }} stars. Update your rating below:</p>
+              <p class="small text-muted mb-2" v-else>Submit your rating:</p>
+              
+              <div class="d-flex justify-content-center gap-2">
+                <button class="btn rounded-circle fw-bold" 
+                        :class="userCurrentScore === star ? 'btn-warning text-white' : 'btn-outline-warning'" 
+                        style="width: 45px; height: 45px;" 
+                        v-for="star in 5" :key="star" 
+                        @click="submitRating(star)">
+                  {{ star }}
+                </button>
+              </div>
             </div>
-            <p class="small text-muted m-0">Click a number to submit your rating</p>
+            
           </div>
         </div>
       </div>
@@ -43,28 +52,37 @@
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
+import { secureSave, secureLoad, secureLoadSession } from '../utils/security'
 
-// BR C.3: Aggregated Rating Logic
-const ratingsList = ref([5, 4, 5, 4]) // Mock initial ratings
+const ratingsDict = ref({})
+const currentUser = ref(null)
 
 onMounted(() => {
-  const savedRatings = localStorage.getItem('safespace_ratings')
+  currentUser.value = secureLoadSession('safespace_session')
+  const savedRatings = secureLoad('safespace_ratings_dict')
   if (savedRatings) {
-    ratingsList.value = JSON.parse(savedRatings)
+    ratingsDict.value = savedRatings
   }
 })
 
-const totalRatings = computed(() => ratingsList.value.length)
+const totalRatings = computed(() => Object.keys(ratingsDict.value).length)
 
 const averageRating = computed(() => {
-  if (ratingsList.value.length === 0) return 0
-  const sum = ratingsList.value.reduce((acc, curr) => acc + curr, 0)
-  return (sum / ratingsList.value.length).toFixed(1)
+  const scores = Object.values(ratingsDict.value)
+  if (scores.length === 0) return "0.0"
+  const sum = scores.reduce((acc, curr) => acc + curr, 0)
+  return (sum / scores.length).toFixed(1)
+})
+
+const userCurrentScore = computed(() => {
+  if(currentUser.value && ratingsDict.value[currentUser.value.username]) {
+    return ratingsDict.value[currentUser.value.username]
+  }
+  return null
 })
 
 const submitRating = (score) => {
-  ratingsList.value.push(score)
-  localStorage.setItem('safespace_ratings', JSON.stringify(ratingsList.value))
-  alert(`Thank you! You rated ${score} stars.`)
+  ratingsDict.value[currentUser.value.username] = score
+  secureSave('safespace_ratings_dict', ratingsDict.value)
 }
 </script>
