@@ -1,5 +1,27 @@
 <template>
-  <div class="container-fluid p-0">
+  <div class="container-fluid p-0 position-relative">
+    
+    <!-- Profile Modal Overlay -->
+    <div v-if="showProfile" class="profile-modal-overlay d-flex align-items-center justify-content-center" @click.self="showProfile = false">
+      <div class="card border-0 shadow-lg rounded-4 p-4" style="width: 350px; z-index: 1050;">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="fw-bold m-0 text-dark">User Profile</h5>
+          <button class="btn-close" @click="showProfile = false"></button>
+        </div>
+        <div v-if="activeProfile" class="text-start">
+          <p class="mb-2"><strong>Alias:</strong> {{ activeProfile.alias || 'Anonymous' }}</p>
+          <p class="mb-2"><strong>Age:</strong> {{ activeProfile.age || 'Not specified' }}</p>
+          <p class="mb-2"><strong>School:</strong> {{ activeProfile.school || 'Not specified' }}</p>
+          <hr>
+          <p class="text-secondary small mb-0"><strong>Bio:</strong> <br> {{ activeProfile.bio || 'This user has not written a bio yet.' }}</p>
+        </div>
+        <div v-else class="text-center text-muted py-3">
+          Profile data not found.
+        </div>
+      </div>
+    </div>
+
+    <!-- Header -->
     <div class="d-flex justify-content-between align-items-end mb-4">
       <div>
         <h1 class="fw-bold fs-2 text-dark">Community</h1>
@@ -10,7 +32,7 @@
     <!-- Post Box -->
     <div class="card border-0 shadow-sm rounded-4 mb-4 bg-light">
       <div class="card-body p-4">
-        <textarea v-model="newPostText" class="form-control border-0 bg-white p-3 rounded-3 mb-3" rows="3" placeholder="Share your thoughts anonymously with the community..."></textarea>
+        <textarea v-model="newPostText" class="form-control border-0 bg-white p-3 rounded-3 mb-3" rows="3" placeholder="Share your thoughts anonymously..."></textarea>
         <div class="text-end">
           <button class="btn btn-dark px-4 py-2 rounded-pill fw-bold" @click="publishPost">Publish Post</button>
         </div>
@@ -20,14 +42,23 @@
     <!-- Public Feed -->
     <div class="row g-4">
       <div class="col-12" v-for="post in posts" :key="post.id">
-        <div class="card border-0 shadow-sm rounded-4 h-100">
+        <div class="card border-0 shadow-sm rounded-4 h-100" :class="{'opacity-75': post.author === 'Cancelled Account'}">
           <div class="card-body p-4">
+            
             <div class="d-flex align-items-center mb-3">
-              <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center fw-bold me-3" style="width: 45px; height: 45px;">
-                {{ post.author.charAt(0).toUpperCase() }}
+              <!-- Avatar (Clickable unless cancelled) -->
+              <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center fw-bold me-3" 
+                   :class="{'cursor-pointer shadow-sm': post.author !== 'Cancelled Account', 'bg-secondary': post.author === 'Cancelled Account'}"
+                   style="width: 45px; height: 45px; cursor: pointer;"
+                   @click="openProfile(post.author)">
+                {{ post.author === 'Cancelled Account' ? 'X' : post.author.charAt(0).toUpperCase() }}
               </div>
+              
               <div>
-                <h6 class="fw-bold mb-0 text-dark">{{ post.author }}</h6>
+                <h6 class="fw-bold mb-0 text-dark">
+                  {{ post.author }} 
+                  <span v-if="post.author !== 'Cancelled Account'" class="badge bg-light text-dark ms-2 border" style="font-size: 0.6rem; cursor: pointer;" @click="openProfile(post.author)">View Profile</span>
+                </h6>
                 <small class="text-muted">{{ post.date }}</small>
               </div>
               <span v-if="post.role === 'admin'" class="badge bg-danger ms-auto px-3 py-2 rounded-pill">System Admin</span>
@@ -51,11 +82,13 @@
               </button>
             </div>
 
-            <!-- Replies Section -->
+            <!-- Replies -->
             <div v-if="post.showReply" class="mt-4 bg-light p-3 rounded-3">
               <div v-for="reply in post.replies" :key="reply.date" class="mb-3 border-bottom pb-2">
-                <span class="fw-bold text-dark small me-2">{{ reply.author }}:</span>
-                <span class="text-secondary small">{{ reply.text }}</span>
+                <span class="fw-bold text-dark small me-2 cursor-pointer" @click="openProfile(reply.author)">
+                  {{ reply.author }}:
+                </span>
+                <span class="text-secondary small" :class="{'text-decoration-line-through': reply.author === 'Cancelled Account'}">{{ reply.text }}</span>
               </div>
               
               <div class="d-flex gap-2 mt-2">
@@ -63,6 +96,7 @@
                 <button class="btn btn-sm btn-primary rounded-pill px-3 fw-bold" @click="submitReply(post)">Send</button>
               </div>
             </div>
+
           </div>
         </div>
       </div>
@@ -81,6 +115,10 @@ const posts = ref([])
 const newPostText = ref('')
 const currentUser = ref(null)
 
+// Profile Modal State
+const showProfile = ref(false)
+const activeProfile = ref(null)
+
 onMounted(() => {
   currentUser.value = secureLoadSession('safespace_session')
   const savedPosts = secureLoad('safespace_community_posts')
@@ -94,6 +132,14 @@ onMounted(() => {
     }))
   }
 })
+
+const openProfile = (authorName) => {
+  if (authorName === 'Cancelled Account') return // Do nothing if cancelled
+  
+  const profiles = secureLoad('safespace_profiles') || {}
+  activeProfile.value = profiles[authorName] || { alias: authorName }
+  showProfile.value = true
+}
 
 const sanitizeHTML = (str) => {
   return str.replace(/[&<>'"]/g, tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag))
@@ -145,3 +191,15 @@ const deletePost = (id) => {
   }
 }
 </script>
+
+<style scoped>
+.profile-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(0, 0, 0, 0.5);
+  z-index: 1040;
+}
+</style>

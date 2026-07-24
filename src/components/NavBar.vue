@@ -49,17 +49,41 @@
 </template>
 
 <script setup>
-// SOS Logic: Allows user to input their custom safe website
+import { secureSave, secureLoad, secureLoadSession } from '../utils/security' // Import security utils
+
+// SOS Logic: Checks for saved URL, otherwise prompts and saves it
 const triggerCustomSOS = () => {
-  let customUrl = prompt("EMERGENCY EXIT:\nEnter the website URL you want to escape to (e.g., google.com):", "https://www.google.com")
-  
-  if (customUrl) {
-    // Ensure URL has http/https format for successful redirect
-    if (!customUrl.startsWith('http://') && !customUrl.startsWith('https://')) {
-      customUrl = 'https://' + customUrl
+  // 1. Get the current logged-in user
+  const session = secureLoadSession('safespace_session')
+  if (!session) return 
+
+  // 2. Load the dictionary of SOS links
+  const sosLinks = secureLoad('safespace_sos_links') || {}
+  let targetUrl = sosLinks[session.username]
+
+  // 3. Check if the user already has a saved SOS link
+  if (targetUrl) {
+    // Redirect immediately if already configured
+    window.location.replace(targetUrl)
+  } else {
+    // 4. Prompt for URL on first use
+    let customUrl = prompt("EMERGENCY EXIT:\nEnter the website URL you want to escape to (e.g., google.com):", "https://www.google.com")
+    
+    if (customUrl && customUrl.trim() !== '') {
+      customUrl = customUrl.trim()
+      
+      // Ensure URL has http/https format
+      if (!customUrl.startsWith('http://') && !customUrl.startsWith('https://')) {
+        customUrl = 'https://' + customUrl
+      }
+      
+      // Save the new URL so the prompt doesn't appear next time
+      sosLinks[session.username] = customUrl
+      secureSave('safespace_sos_links', sosLinks)
+      
+      // Overwrite history and escape
+      window.location.replace(customUrl)
     }
-    // Overwrite history and escape
-    window.location.replace(customUrl)
   }
 }
 </script>
