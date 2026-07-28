@@ -15,20 +15,15 @@
       </div>
     </div>
 
-    <!--The <main> tag in HTML is used to specify the main content of a document-->
     <main class="text-center mt-5">
-      <!--If there are no data returned, then skip rendering the information-->
       <div v-if="weatherData">
-        <!--Display the weather data attribute returned from API-->
         <h2>
           {{ weatherData.name }}, {{ weatherData.sys.country }}
         </h2>
         <div>
-          <!--The image source of the weather icon-->
           <img :src="iconUrl" alt="Weather Icon" />
           <p class="fs-4">{{ temperature }} °C</p>
         </div>
-        <!-- weather[0] means the current weather-->
         <span class="text-capitalize fs-5">{{ weatherData.weather[0].description }}</span>
       </div>
       <div v-else-if="loading" class="mt-4 text-secondary">
@@ -41,31 +36,28 @@
 <script>
 import axios from "axios";
 
-// Using your provided API Key
+// 已经直接填入你的 API Key
 const apikey = "f2049c01cb14e82486db05c8fb749270"; 
 
 export default {
-  name: "App",
+  name: "WeatherView",
   data() {
     return {
       city: "",
       weatherData: null,
-      hourlyForecast: [],
-      dailyForecast: [],
       loading: false
     };
   },
   computed: {
-    // Convert Kelvin to Celsius
     temperature() {
       return this.weatherData
         ? Math.floor(this.weatherData.main.temp - 273.15)
         : null;
     },
-    // Get the current weather icon using the API link
+    // 已经修复为 https://
     iconUrl() {
       return this.weatherData
-        ? `http://api.openweathermap.org/img/w/${this.weatherData.weather[0].icon}.png`
+        ? `https://api.openweathermap.org/img/w/${this.weatherData.weather[0].icon}.png`
         : null;
     },
   },
@@ -77,15 +69,16 @@ export default {
       if (navigator.geolocation) {
         navigator.geolocation.getCurrentPosition(async (position) => {
           const { latitude, longitude } = position.coords;
-          const url = `http://api.openweathermap.org/data/2.5/weather?lat=${latitude}&lon=${longitude}&appid=${apikey}`;
+          // 已经修复为 https://
+          const url = `https://api.openweathermap.org/data/2.5/weather?lat=${latitude}&lon=${longitude}&appid=${apikey}`;
           await this.fetchWeatherData(url);
         });
       }
     },
-    // Implementation for Distinction/HD requirement: Search Weather by City
     async searchByCity() {
       if (this.city.trim() !== '') {
-        const url = `http://api.openweathermap.org/data/2.5/weather?q=${this.city}&appid=${apikey}`;
+        // 已经修复为 https://
+        const url = `https://api.openweathermap.org/data/2.5/weather?q=${this.city}&appid=${apikey}`;
         await this.fetchWeatherData(url);
       }
     },
