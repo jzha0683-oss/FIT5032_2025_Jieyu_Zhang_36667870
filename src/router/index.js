@@ -4,8 +4,10 @@ import AboutView from '../views/AboutView.vue'
 import LoginView from '../views/LoginView.vue'
 import FirebaseRegisterView from '../views/FirebaseRegisterView.vue'
 import FirebaseSigninView from '../views/FirebaseSigninView.vue'
-// Added AddBookView import
 import AddBookView from '../views/AddBookView.vue'
+// Import new views for Lab 10
+import WeatherView from '../views/WeatherView.vue'
+import CountBookAPI from '../views/CountBookAPI.vue'
 
 const routes = [
   { 
@@ -34,11 +36,26 @@ const routes = [
     name: 'FireLogin',
     component: FirebaseSigninView
   },
-  // Added AddBook route
   {
     path: '/addbook',
     name: 'AddBook',
     component: AddBookView
+  },
+  // Added routes for Lab 10 tasks
+  {
+    path: '/WeatherCheck',
+    name: 'GetWeather',
+    component: WeatherView
+  },
+  {
+    path: '/CountBookAPI',
+    name: 'CountBookAPI',
+    component: CountBookAPI
+  },
+  {
+    path: '/GetAllBookAPI',
+    name: 'GetAllBookAPI',
+    component: CountBookAPI
   }
 ]
 
@@ -49,7 +66,6 @@ const router = createRouter({
 
 // Navigation Guard
 router.beforeEach((to, from, next) => {
-  // localStorage 
   const isAuthenticated = localStorage.getItem('isAuthenticated') === 'true'
 
   if (to.meta.requiresAuth && !isAuthenticated) {
