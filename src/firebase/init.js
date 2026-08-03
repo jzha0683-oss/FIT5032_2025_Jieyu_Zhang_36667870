@@ -2,12 +2,13 @@ import { initializeApp } from "firebase/app";
 import { getFirestore } from "firebase/firestore";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyCxwawk-FHTIXwVMN9bYOn3AbEiFPCnQ1c",
-  authDomain: "jieyu-zhang-lab.firebaseapp.com",
-  projectId: "jieyu-zhang-lab",
-  storageBucket: "jieyu-zhang-lab.firebasestorage.app",
-  messagingSenderId: "250765071261",
-  appId: "1:250765071261:web:c3cee435efa5063cb49574"
+  apiKey: "AIzaSyCI5MRDbvyiMki1DAKzg8uoaVxuSPRIiy4",
+  authDomain: "fit5032-504403.firebaseapp.com",
+  projectId: "fit5032-504403",
+  storageBucket: "fit5032-504403.firebasestorage.app",
+  messagingSenderId: "729615486023",
+  appId: "1:729615486023:web:aa51016e3eb775db273562",
+  measurementId: "G-SCZRN99C06"
 };
 
 const app = initializeApp(firebaseConfig);

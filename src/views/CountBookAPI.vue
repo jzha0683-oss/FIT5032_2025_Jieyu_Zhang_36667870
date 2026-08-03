@@ -1,68 +1,47 @@
 <template>
   <div class="container mt-5">
-    <h1>Count Book API Response</h1>
-    <div v-if="apiResponse" class="api-response mt-4">
-      <pre class="bg-light p-4 border rounded">{{ JSON.stringify(apiResponse, null, 2) }}</pre>
+    <h1>Book Counter</h1>
+
+    <button type="button" class="btn btn-primary mt-3" :disabled="loading" @click="getBookCount">
+      {{ loading ? 'Loading...' : 'Get Book Count' }}
+    </button>
+
+    <div v-if="count !== null" class="alert alert-success mt-4">
+      Total number of books: {{ count }}
     </div>
-    <div v-if="error" class="text-danger mt-4">{{ error }}</div>
+
+    <div v-if="error" class="alert alert-danger mt-4">
+      error: {{ error }}
+    </div>
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref } from 'vue'
+import axios from 'axios'
 
-const authors = ref([])
 const loading = ref(false)
 const error = ref(null)
-const apiResponse = ref(null)
-const authorsCount = ref(0)
-const totalBooks = ref(0)
+const count = ref(null)
 
-const calculateStats = () => {
-  authorsCount.value = authors.value.length
-  totalBooks.value = authors.value.reduce((total, author) => {
-    // Added safety check in case famousWorks is undefined
-    return total + (author.famousWorks ? author.famousWorks.length : 0)
-  }, 0)
-}
+const countBooksUrl = import.meta.env.VITE_COUNT_BOOKS_URL
 
-const getApiData = async () => {
+const getBookCount = async () => {
   loading.value = true
   error.value = null
+  count.value = null
+
   try {
-    const response = await fetch('/src/assets/json/authors.json')
-    if (!response.ok) {
-      throw new Error(`HTTP error! status: ${response.status}`)
+    if (!countBooksUrl) {
+      throw new Error('Missing VITE_COUNT_BOOKS_URL in .env')
     }
-    const data = await response.json()
-    authors.value = data
-    calculateStats()
+
+    const response = await axios.get(countBooksUrl)
+    count.value = response.data.count
   } catch (err) {
-    error.value = `Error loading authors data: ${err.message}`
-    console.error('Error loading authors data:', err)
+    error.value = err.response?.data?.error || err.message
   } finally {
     loading.value = false
-  };
-
-  apiResponse.value = {
-    success: true,
-    data: {
-      authorsCount: authorsCount.value,
-      totalBooks: totalBooks.value,
-      authors: authors.value.map(author => ({
-        name: author.name,
-        bookCount: author.famousWorks ? author.famousWorks.length : 0,
-      }))
-    },
-    timestamp: new Date().toISOString()
   }
 }
-
-onMounted(() => {
-  getApiData();
-})
-
-defineExpose({
-  getApiData
-})
 </script>
