@@ -7,8 +7,8 @@
       </div>
 
       <div class="mb-4">
-        <label class="form-label fw-medium text-secondary">Username (Alphanumeric only)</label>
-        <input type="text" v-model="authForm.username" class="form-control bg-light border-0 p-3 rounded-3" placeholder="Enter anonymous ID">
+        <label class="form-label fw-medium text-secondary">Email</label>
+        <input type="email" v-model.trim="authForm.email" class="form-control bg-light border-0 p-3 rounded-3" placeholder="student@example.com">
       </div>
       
       <div class="mb-4">
@@ -18,6 +18,11 @@
 
       <!-- Register Fields -->
       <div v-if="isRegistering">
+        <div class="mb-4">
+          <label class="form-label fw-medium text-secondary">Anonymous ID (Alphanumeric only)</label>
+          <input type="text" v-model.trim="authForm.username" class="form-control bg-light border-0 p-3 rounded-3" placeholder="Enter anonymous ID">
+        </div>
+
         <div class="mb-4">
           <label class="form-label fw-medium text-secondary">Confirm Password</label>
           <input type="password" v-model="authForm.confirmPassword" class="form-control bg-light border-0 p-3 rounded-3" placeholder="Re-enter password">
@@ -40,14 +45,18 @@
       <div v-if="authSuccess" class="text-success small mb-4 fw-bold text-center">{{ authSuccess }}</div>
 
       <div v-if="!isRegistering">
-        <button class="btn btn-primary w-100 py-3 rounded-3 fw-bold shadow-sm mb-3" @click="login">Secure Login</button>
+        <button class="btn btn-primary w-100 py-3 rounded-3 fw-bold shadow-sm mb-3" :disabled="isSubmitting" @click="login">
+          {{ isSubmitting ? 'Signing in...' : 'Secure Login' }}
+        </button>
         <p class="text-center text-secondary small">
           New user? <a href="#" class="text-primary text-decoration-none fw-bold" @click.prevent="isRegistering = true">Create Account</a>
         </p>
       </div>
       
       <div v-else>
-        <button class="btn btn-dark w-100 py-3 rounded-3 fw-bold shadow-sm mb-3" @click="register">Register</button>
+        <button class="btn btn-dark w-100 py-3 rounded-3 fw-bold shadow-sm mb-3" :disabled="isSubmitting" @click="register">
+          {{ isSubmitting ? 'Creating account...' : 'Register' }}
+        </button>
         <p class="text-center text-secondary small">
           Already have an account? <a href="#" class="text-primary text-decoration-none fw-bold" @click.prevent="isRegistering = false">Back to Login</a>
         </p>
@@ -59,21 +68,38 @@
 <script setup>
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { secureSave, secureLoad, secureSaveSession } from '../utils/security'
+import { loginWithEmail, registerWithEmail } from '../services/authService'
 
 const router = useRouter()
 const isRegistering = ref(false)
+const isSubmitting = ref(false)
 const authError = ref('')
 const authSuccess = ref('')
-const authForm = ref({ username: '', password: '', confirmPassword: '' })
+const authForm = ref({ email: '', username: '', password: '', confirmPassword: '' })
 const gatekeeperAnswer = ref('')
 
 const isValidUsername = (str) => /^[a-zA-Z0-9_]+$/.test(str)
+const isValidEmail = (str) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(str)
 
-const register = () => {
+const getFriendlyAuthError = (error) => {
+  const messageMap = {
+    'auth/email-already-in-use': 'This email is already registered.',
+    'auth/invalid-email': 'Please enter a valid email address.',
+    'auth/invalid-credential': 'Invalid email or password.',
+    'auth/weak-password': 'Password must be at least 6 characters.',
+    'auth/network-request-failed': 'Network error. Please check your connection and try again.'
+  }
+
+  return messageMap[error.code] || error.message || 'Authentication failed. Please try again.'
+}
+
+const register = async () => {
   authError.value = ''
   authSuccess.value = ''
-  
+  if (!isValidEmail(authForm.value.email)) {
+    authError.value = 'Please enter a valid email address.'
+    return
+  }
   if (authForm.value.username.length < 3) {
     authError.value = 'Username must be at least 3 characters.'
     return
@@ -95,42 +121,41 @@ const register = () => {
     return
   }
 
-  const users = secureLoad('safespace_users') || []
-  if (users.some(u => u.username === authForm.value.username)) {
-    authError.value = 'Username already exists.'
-    return
+  try {
+    isSubmitting.value = true
+    await registerWithEmail({
+      email: authForm.value.email,
+      password: authForm.value.password,
+      username: authForm.value.username
+    })
+    router.push('/')
+  } catch (error) {
+    authError.value = getFriendlyAuthError(error)
+  } finally {
+    isSubmitting.value = false
   }
-
-  users.push({ username: authForm.value.username, password: authForm.value.password, role: 'student' })
-  secureSave('safespace_users', users) 
-  
-  authSuccess.value = 'Registered successfully! Please login.'
-  isRegistering.value = false
-  authForm.value.password = ''
-  authForm.value.confirmPassword = ''
 }
 
-const login = () => {
+const login = async () => {
   authError.value = ''
   authSuccess.value = ''
+  if (!isValidEmail(authForm.value.email)) {
+    authError.value = 'Please enter a valid email address.'
+    return
+  }
 
-  // Admin backdoor
-  if (authForm.value.username === 'admin' && authForm.value.password === 'admin123') {
-    secureSaveSession('safespace_session', { username: 'Admin', role: 'admin' })
+  try {
+    isSubmitting.value = true
+    await loginWithEmail({
+      email: authForm.value.email,
+      password: authForm.value.password
+    })
     router.push('/')
-    return
+  } catch (error) {
+    authError.value = getFriendlyAuthError(error)
+  } finally {
+    isSubmitting.value = false
   }
-
-  const users = secureLoad('safespace_users') || []
-  const validUser = users.find(u => u.username === authForm.value.username && u.password === authForm.value.password)
-
-  if (!validUser) {
-    authError.value = 'Invalid username or password.'
-    return
-  }
-  
-  secureSaveSession('safespace_session', { username: validUser.username, role: validUser.role })
-  router.push('/')
 }
 </script>
 

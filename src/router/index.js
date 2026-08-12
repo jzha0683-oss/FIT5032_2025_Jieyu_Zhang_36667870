@@ -6,6 +6,7 @@ import HelpView from '../views/HelpView.vue'
 import AccountView from '../views/AccountView.vue'
 import LoginView from '../views/LoginView.vue'
 import { secureLoadSession } from '../utils/security'
+import { waitForAuthReady } from '../services/authService'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -19,9 +20,16 @@ const router = createRouter({
   ]
 })
 
+let authReadyPromise = null
+
 // Route Guard
-router.beforeEach((to, from, next) => {
-  const session = secureLoadSession('safespace_session')
+router.beforeEach(async (to, from, next) => {
+  let session = secureLoadSession('safespace_session')
+
+  if (!session) {
+    authReadyPromise = authReadyPromise || waitForAuthReady()
+    session = await authReadyPromise
+  }
 
   if (to.meta.requiresAuth && !session) {
     next('/login')

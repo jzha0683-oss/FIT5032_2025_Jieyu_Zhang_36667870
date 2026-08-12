@@ -13,7 +13,9 @@
             <h5 class="fw-bold mb-4">Auth Settings</h5>
             <div v-if="currentUser">
               <p class="text-success mb-2 fw-bold fs-5">Status: Logged In securely</p>
-              <p class="text-secondary mb-2 fs-6">User ID: {{ currentUser.username }}</p>
+              <p class="text-secondary mb-2 fs-6">Anonymous ID: {{ currentUser.username }}</p>
+              <p class="text-secondary mb-2 fs-6">Email: {{ currentUser.email }}</p>
+              <p class="text-secondary mb-2 fs-6">Firebase UID: {{ currentUser.uid }}</p>
               <p class="text-secondary mb-4 fs-6">Role: <span class="badge bg-dark px-3 py-2 ms-2">{{ currentUser.role.toUpperCase() }}</span></p>
               <button class="btn btn-outline-danger px-5 py-2 rounded-pill fw-bold" @click="logout">Logout & Clear Session</button>
             </div>
@@ -96,6 +98,7 @@
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { secureSave, secureLoad, secureLoadSession } from '../utils/security'
+import { logoutUser } from '../services/authService'
 
 const router = useRouter()
 const currentUser = ref(null)
@@ -174,8 +177,8 @@ const deleteUser = (targetUsername) => {
   }
 }
 
-const logout = () => {
-  sessionStorage.removeItem('safespace_session')
+const logout = async () => {
+  await logoutUser()
   router.push('/login')
 }
 
