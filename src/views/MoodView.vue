@@ -27,6 +27,25 @@
       </div>
     </div>
 
+    <div class="card border-0 shadow-sm rounded-4 mb-4">
+      <div class="card-body p-4">
+        <h5 class="fw-bold mb-2">Email Support Summary</h5>
+        <p class="text-secondary small mb-4">Send your mood history as a CSV attachment to a counsellor or support contact.</p>
+        <div class="row g-3 align-items-end">
+          <div class="col-12 col-lg-8">
+            <label class="form-label text-secondary fw-medium">Counsellor Email</label>
+            <input v-model.trim="supportEmail" type="email" class="form-control bg-light border-0 p-3 rounded-3" placeholder="counsellor@example.org">
+          </div>
+          <div class="col-12 col-lg-4">
+            <button class="btn btn-dark w-100 py-3 rounded-3 fw-bold" :disabled="isEmailing || moodLogs.length === 0" @click="sendSupportSummary">
+              {{ isEmailing ? 'Sending...' : 'Send CSV Attachment' }}
+            </button>
+          </div>
+        </div>
+        <div v-if="emailMessage" class="text-success small fw-bold mt-3">{{ emailMessage }}</div>
+      </div>
+    </div>
+
     <div class="card border-0 shadow-sm rounded-4">
       <div class="card-body p-4">
         <div class="d-flex justify-content-between align-items-center mb-4">
@@ -60,7 +79,7 @@
 import { ref, onMounted } from 'vue'
 import { secureLoadSession } from '../utils/security'
 import { createMoodLog, fetchMoodLogs } from '../services/dataService'
-import { downloadCsv } from '../utils/exportCsv'
+import { buildCsv, csvToBase64, downloadCsv } from '../utils/exportCsv'
 
 const selectedMood = ref('')
 const journalText = ref('')
@@ -69,6 +88,9 @@ const moodLogs = ref([])
 const currentUser = ref(null)
 const isLoading = ref(true)
 const isSaving = ref(false)
+const isEmailing = ref(false)
+const supportEmail = ref('')
+const emailMessage = ref('')
 
 const sanitizeHTML = (str) => {
   return str.replace(/[&<>'"]/g, 
@@ -129,5 +151,56 @@ const exportMoodLogs = () => {
     ],
     rows: moodLogs.value
   })
+}
+
+const moodExportColumns = [
+  { key: 'date', label: 'Date' },
+  { key: 'mood', label: 'Mood' },
+  { key: 'text', label: 'Journal' }
+]
+
+const sendSupportSummary = async () => {
+  errorMessage.value = ''
+  emailMessage.value = ''
+
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(supportEmail.value)) {
+    errorMessage.value = 'Please enter a valid counsellor email address.'
+    return
+  }
+
+  const sendEmailUrl = import.meta.env.VITE_SEND_SUPPORT_EMAIL_URL
+  if (!sendEmailUrl) {
+    errorMessage.value = 'Missing VITE_SEND_SUPPORT_EMAIL_URL. Deploy the email function and add its URL to .env.local.'
+    return
+  }
+
+  const filename = `safespace-mood-logs-${currentUser.value.username}.csv`
+  const csv = buildCsv({ columns: moodExportColumns, rows: moodLogs.value })
+
+  try {
+    isEmailing.value = true
+    const response = await fetch(sendEmailUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        to: supportEmail.value,
+        subject: `SafeSpace mood summary for ${currentUser.value.username}`,
+        text: 'A SafeSpace user has shared their mood log summary as a CSV attachment.',
+        attachmentName: filename,
+        attachmentContent: csvToBase64(csv)
+      })
+    })
+
+    const result = await response.json()
+    if (!response.ok) {
+      throw new Error(result.error || 'Email request failed')
+    }
+
+    emailMessage.value = 'Support summary email sent successfully.'
+  } catch (error) {
+    errorMessage.value = `Could not send support email: ${error.message}`
+  } finally {
+    isEmailing.value = false
+  }
 }
 </script>

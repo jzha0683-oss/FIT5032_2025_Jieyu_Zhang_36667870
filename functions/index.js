@@ -2,6 +2,7 @@ import { onRequest } from 'firebase-functions/v2/https'
 import { initializeApp } from 'firebase-admin/app'
 import { getFirestore } from 'firebase-admin/firestore'
 import cors from 'cors'
+import sendgrid from '@sendgrid/mail'
 
 initializeApp()
 
@@ -63,3 +64,57 @@ export const supportStats = onRequest({ region: 'us-central1' }, sendJson(async 
     moodLogs: moodLogs.size
   })
 }))
+
+export const sendSupportEmail = onRequest({ region: 'us-central1' }, (req, res) => {
+  allowCors(req, res, async () => {
+    if (req.method !== 'POST') {
+      res.status(405).json({ error: 'Method not allowed' })
+      return
+    }
+
+    const apiKey = process.env.SENDGRID_API_KEY
+    const fromEmail = process.env.SAFESPACE_EMAIL_FROM
+
+    if (!apiKey || !fromEmail) {
+      res.status(500).json({ error: 'Email service is not configured' })
+      return
+    }
+
+    const { to, subject, text, attachmentName, attachmentContent } = req.body || {}
+    if (!to || !subject || !text || !attachmentName || !attachmentContent) {
+      res.status(400).json({ error: 'Missing required email fields' })
+      return
+    }
+
+    try {
+      sendgrid.setApiKey(apiKey)
+      await sendgrid.send({
+        to,
+        from: fromEmail,
+        subject,
+        text,
+        attachments: [
+          {
+            content: attachmentContent,
+            filename: attachmentName,
+            type: 'text/csv',
+            disposition: 'attachment'
+          }
+        ]
+      })
+
+      await db.collection('emailRequests').add({
+        to,
+        subject,
+        attachmentName,
+        status: 'sent',
+        createdAt: new Date()
+      })
+
+      res.status(200).json({ status: 'sent' })
+    } catch (error) {
+      console.error('Error sending support email:', error)
+      res.status(500).json({ error: 'Unable to send email' })
+    }
+  })
+})
