@@ -1,4 +1,5 @@
 import { onRequest } from 'firebase-functions/v2/https'
+import { defineSecret } from 'firebase-functions/params'
 import { initializeApp } from 'firebase-admin/app'
 import { getFirestore } from 'firebase-admin/firestore'
 import cors from 'cors'
@@ -8,6 +9,8 @@ initializeApp()
 
 const allowCors = cors({ origin: true })
 const db = getFirestore()
+const SENDGRID_API_KEY = defineSecret('SENDGRID_API_KEY')
+const SAFESPACE_EMAIL_FROM = defineSecret('SAFESPACE_EMAIL_FROM')
 
 const sendJson = (handler) => (req, res) => {
   allowCors(req, res, async () => {
@@ -65,15 +68,18 @@ export const supportStats = onRequest({ region: 'us-central1' }, sendJson(async 
   })
 }))
 
-export const sendSupportEmail = onRequest({ region: 'us-central1' }, (req, res) => {
+export const sendSupportEmail = onRequest({
+  region: 'us-central1',
+  secrets: [SENDGRID_API_KEY, SAFESPACE_EMAIL_FROM]
+}, (req, res) => {
   allowCors(req, res, async () => {
     if (req.method !== 'POST') {
       res.status(405).json({ error: 'Method not allowed' })
       return
     }
 
-    const apiKey = process.env.SENDGRID_API_KEY
-    const fromEmail = process.env.SAFESPACE_EMAIL_FROM
+    const apiKey = SENDGRID_API_KEY.value()
+    const fromEmail = SAFESPACE_EMAIL_FROM.value()
 
     if (!apiKey || !fromEmail) {
       res.status(500).json({ error: 'Email service is not configured' })
