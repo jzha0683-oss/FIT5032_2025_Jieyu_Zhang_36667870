@@ -3,9 +3,11 @@ import {
   collection,
   deleteDoc,
   doc,
+  getDoc,
   getDocs,
   query,
   serverTimestamp,
+  setDoc,
   updateDoc,
   where
 } from 'firebase/firestore'
@@ -81,3 +83,36 @@ export const updateCommunityPost = (postId, updates) =>
   })
 
 export const deleteCommunityPost = (postId) => deleteDoc(doc(db, 'communityPosts', postId))
+
+export const fetchClinics = async () => {
+  const snapshot = await getDocs(collection(db, 'clinics'))
+  return mapSnapshot(snapshot).sort((a, b) => (a.name || '').localeCompare(b.name || ''))
+}
+
+export const fetchResources = async () => {
+  const snapshot = await getDocs(collection(db, 'resources'))
+  return mapSnapshot(snapshot).sort((a, b) => (a.title || '').localeCompare(b.title || ''))
+}
+
+export const fetchRatings = async (clinicId) => {
+  const snapshot = await getDocs(query(collection(db, 'ratings'), where('clinicId', '==', clinicId)))
+  return mapSnapshot(snapshot)
+}
+
+export const fetchUserRating = async ({ clinicId, uid }) => {
+  const snapshot = await getDoc(doc(db, 'ratings', `${clinicId}_${uid}`))
+  return snapshot.exists() ? snapshot.data() : null
+}
+
+export const saveClinicRating = async ({ clinicId, user, score }) => {
+  const payload = {
+    clinicId,
+    userId: user.uid,
+    username: user.username,
+    score,
+    updatedAt: serverTimestamp()
+  }
+
+  await setDoc(doc(db, 'ratings', `${clinicId}_${user.uid}`), payload, { merge: true })
+  return payload
+}
