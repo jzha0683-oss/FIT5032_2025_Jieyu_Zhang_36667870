@@ -14,7 +14,7 @@
             </select>
 
             <div class="display-4 fw-bold text-dark mb-2">{{ averageRating }}</div>
-            <div class="text-warning fs-4 mb-2" aria-label="Clinic rating stars">★★★★★</div>
+            <div class="text-warning fs-4 mb-2" aria-label="Clinic rating stars">5-star rating</div>
             <p class="text-secondary small mb-4">Based on {{ totalRatings }} user reviews</p>
 
             <div class="bg-light p-3 rounded-3 mb-3">
@@ -56,16 +56,30 @@
 
     <div class="card border-0 shadow-sm rounded-4 mb-4">
       <div class="card-body p-4">
-        <h5 class="fw-bold mb-3">Clinic Directory</h5>
-        <p class="text-secondary small mb-4">Search, sort, and filter youth-friendly support services.</p>
+        <div class="d-flex justify-content-between align-items-start gap-3 mb-3">
+          <div>
+            <h5 class="fw-bold mb-1">Clinic Directory</h5>
+            <p class="text-secondary small mb-0">Search, sort, and filter youth-friendly support services.</p>
+          </div>
+          <button class="btn btn-outline-primary btn-sm rounded-pill px-4 fw-bold" :disabled="clinics.length === 0" @click="exportClinics">
+            Export CSV
+          </button>
+        </div>
         <InteractiveDataTable title="Clinics" :columns="clinicColumns" :rows="clinics" />
       </div>
     </div>
 
     <div class="card border-0 shadow-sm rounded-4">
       <div class="card-body p-4">
-        <h5 class="fw-bold mb-3">Support Resources</h5>
-        <p class="text-secondary small mb-4">Browse mental health resources and emergency support information.</p>
+        <div class="d-flex justify-content-between align-items-start gap-3 mb-3">
+          <div>
+            <h5 class="fw-bold mb-1">Support Resources</h5>
+            <p class="text-secondary small mb-0">Browse mental health resources and emergency support information.</p>
+          </div>
+          <button class="btn btn-outline-primary btn-sm rounded-pill px-4 fw-bold" :disabled="resources.length === 0" @click="exportResources">
+            Export CSV
+          </button>
+        </div>
         <InteractiveDataTable title="Resources" :columns="resourceColumns" :rows="resources" />
       </div>
     </div>
@@ -83,6 +97,7 @@ import {
   fetchUserRating,
   saveClinicRating
 } from '../services/dataService'
+import { downloadCsv } from '../utils/exportCsv'
 
 const clinics = ref([])
 const resources = ref([])
@@ -152,5 +167,21 @@ const submitRating = async (score) => {
   })
   userCurrentScore.value = score
   await loadRatings()
+}
+
+const exportClinics = () => {
+  downloadCsv({
+    filename: 'safespace-clinics.csv',
+    columns: clinicColumns,
+    rows: clinics.value
+  })
+}
+
+const exportResources = () => {
+  downloadCsv({
+    filename: 'safespace-resources.csv',
+    columns: resourceColumns,
+    rows: resources.value
+  })
 }
 </script>

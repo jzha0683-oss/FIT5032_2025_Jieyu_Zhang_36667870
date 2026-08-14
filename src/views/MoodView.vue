@@ -31,6 +31,9 @@
       <div class="card-body p-4">
         <div class="d-flex justify-content-between align-items-center mb-4">
           <h5 class="fw-bold m-0">Personal History</h5>
+          <button class="btn btn-outline-primary btn-sm rounded-pill px-4 fw-bold" :disabled="moodLogs.length === 0" @click="exportMoodLogs">
+            Export CSV
+          </button>
         </div>
         
         <ul class="list-group list-group-flush">
@@ -57,6 +60,7 @@
 import { ref, onMounted } from 'vue'
 import { secureLoadSession } from '../utils/security'
 import { createMoodLog, fetchMoodLogs } from '../services/dataService'
+import { downloadCsv } from '../utils/exportCsv'
 
 const selectedMood = ref('')
 const journalText = ref('')
@@ -113,5 +117,17 @@ const saveMoodLog = async () => {
   } finally {
     isSaving.value = false
   }
+}
+
+const exportMoodLogs = () => {
+  downloadCsv({
+    filename: `safespace-mood-logs-${currentUser.value.username}.csv`,
+    columns: [
+      { key: 'date', label: 'Date' },
+      { key: 'mood', label: 'Mood' },
+      { key: 'text', label: 'Journal' }
+    ],
+    rows: moodLogs.value
+  })
 }
 </script>
