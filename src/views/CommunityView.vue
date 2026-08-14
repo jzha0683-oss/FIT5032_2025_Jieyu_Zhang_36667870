@@ -34,7 +34,9 @@
       <div class="card-body p-4">
         <textarea v-model="newPostText" class="form-control border-0 bg-white p-3 rounded-3 mb-3" rows="3" placeholder="Share your thoughts anonymously..."></textarea>
         <div class="text-end">
-          <button class="btn btn-dark px-4 py-2 rounded-pill fw-bold" @click="publishPost">Publish Post</button>
+          <button class="btn btn-dark px-4 py-2 rounded-pill fw-bold" :disabled="isSaving" @click="publishPost">
+            {{ isSaving ? 'Publishing...' : 'Publish Post' }}
+          </button>
         </div>
       </div>
     </div>
@@ -68,8 +70,8 @@
 
             <!-- Interaction Bar -->
             <div class="d-flex align-items-center gap-3 border-top pt-3">
-              <button class="btn btn-sm rounded-pill fw-medium px-3" :class="post.likes.includes(currentUser.username) ? 'btn-danger' : 'btn-outline-danger'" @click="toggleLike(post)">
-                <span v-if="post.likes.includes(currentUser.username)">❤️ Liked ({{ post.likes.length }})</span>
+              <button class="btn btn-sm rounded-pill fw-medium px-3" :class="post.likes.includes(currentUser?.uid) ? 'btn-danger' : 'btn-outline-danger'" @click="toggleLike(post)">
+                <span v-if="post.likes.includes(currentUser?.uid)">❤️ Liked ({{ post.likes.length }})</span>
                 <span v-else>🤍 Like ({{ post.likes.length }})</span>
               </button>
               
@@ -100,7 +102,10 @@
           </div>
         </div>
       </div>
-      <div v-if="posts.length === 0" class="text-center text-muted mt-5">
+      <div v-if="isLoading" class="text-center text-muted mt-5">
+        Loading community posts...
+      </div>
+      <div v-else-if="posts.length === 0" class="text-center text-muted mt-5">
         No community posts yet. Be the first to share!
       </div>
     </div>
@@ -109,27 +114,37 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
-import { secureSave, secureLoad, secureLoadSession } from '../utils/security'
+import { secureLoad, secureLoadSession } from '../utils/security'
+import {
+  createCommunityPost,
+  deleteCommunityPost,
+  fetchCommunityPosts,
+  updateCommunityPost
+} from '../services/dataService'
 
 const posts = ref([])
 const newPostText = ref('')
 const currentUser = ref(null)
+const isLoading = ref(true)
+const isSaving = ref(false)
 
 // Profile Modal State
 const showProfile = ref(false)
 const activeProfile = ref(null)
 
-onMounted(() => {
+onMounted(async () => {
   currentUser.value = secureLoadSession('safespace_session')
-  const savedPosts = secureLoad('safespace_community_posts')
-  if (savedPosts) {
-    posts.value = savedPosts.map(p => ({
-      ...p, 
-      likes: p.likes || [], 
-      replies: p.replies || [],
+  try {
+    const cloudPosts = await fetchCommunityPosts()
+    posts.value = cloudPosts.map(p => ({
+      ...p,
       showReply: false,
       tempReply: ''
     }))
+  } catch (error) {
+    console.error('Could not load community posts', error)
+  } finally {
+    isLoading.value = false
   }
 })
 
@@ -145,49 +160,50 @@ const sanitizeHTML = (str) => {
   return str.replace(/[&<>'"]/g, tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag))
 }
 
-const publishPost = () => {
+const publishPost = async () => {
   if (!newPostText.value.trim()) return
 
-  const newPost = {
-    id: Date.now(),
-    author: currentUser.value.username,
-    role: currentUser.value.role,
-    text: sanitizeHTML(newPostText.value),
-    date: new Date().toLocaleString(),
-    likes: [],
-    replies: []
+  try {
+    isSaving.value = true
+    const newPost = await createCommunityPost({
+      user: currentUser.value,
+      text: sanitizeHTML(newPostText.value)
+    })
+    posts.value.unshift({ ...newPost, showReply: false, tempReply: '' })
+    newPostText.value = ''
+  } catch (error) {
+    alert(`Could not publish post: ${error.message}`)
+  } finally {
+    isSaving.value = false
   }
-
-  posts.value.unshift(newPost)
-  secureSave('safespace_community_posts', posts.value)
-  newPostText.value = ''
 }
 
-const toggleLike = (post) => {
-  const userIndex = post.likes.indexOf(currentUser.value.username)
+const toggleLike = async (post) => {
+  const userIndex = post.likes.indexOf(currentUser.value.uid)
   if (userIndex === -1) {
-    post.likes.push(currentUser.value.username)
+    post.likes.push(currentUser.value.uid)
   } else {
     post.likes.splice(userIndex, 1)
   }
-  secureSave('safespace_community_posts', posts.value)
+  await updateCommunityPost(post.id, { likes: post.likes })
 }
 
-const submitReply = (post) => {
+const submitReply = async (post) => {
   if (!post.tempReply.trim()) return
   post.replies.push({
+    userId: currentUser.value.uid,
     author: currentUser.value.username,
     text: sanitizeHTML(post.tempReply),
     date: Date.now()
   })
   post.tempReply = ''
-  secureSave('safespace_community_posts', posts.value)
+  await updateCommunityPost(post.id, { replies: post.replies })
 }
 
-const deletePost = (id) => {
+const deletePost = async (id) => {
   if(confirm("Admin Override: Delete this post?")) {
     posts.value = posts.value.filter(p => p.id !== id)
-    secureSave('safespace_community_posts', posts.value)
+    await deleteCommunityPost(id)
   }
 }
 </script>

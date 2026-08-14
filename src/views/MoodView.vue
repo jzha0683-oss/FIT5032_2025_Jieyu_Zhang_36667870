@@ -17,11 +17,13 @@
         </div>
 
         <div class="mb-4">
-          <label class="form-label text-secondary fw-medium">Journal (Encrypted Storage):</label>
+          <label class="form-label text-secondary fw-medium">Journal (Cloud Protected Storage):</label>
           <textarea v-model="journalText" class="form-control bg-light border-0 p-3 rounded-3" rows="4" placeholder="Type your thoughts here..."></textarea>
         </div>
         
-        <button class="btn btn-primary px-5 py-2 rounded-pill shadow-sm fw-bold" @click="saveMoodLog">Secure Save</button>
+        <button class="btn btn-primary px-5 py-2 rounded-pill shadow-sm fw-bold" :disabled="isSaving" @click="saveMoodLog">
+          {{ isSaving ? 'Saving...' : 'Secure Save' }}
+        </button>
       </div>
     </div>
 
@@ -39,7 +41,10 @@
             </div>
             <p class="mb-0 mt-3 text-secondary lh-lg">{{ log.text }}</p>
           </li>
-          <li v-if="moodLogs.length === 0" class="list-group-item bg-transparent text-center text-muted py-5 border-0">
+          <li v-if="isLoading" class="list-group-item bg-transparent text-center text-muted py-5 border-0">
+            Loading your private cloud logs...
+          </li>
+          <li v-else-if="moodLogs.length === 0" class="list-group-item bg-transparent text-center text-muted py-5 border-0">
             No secure logs found yet. Start tracking your mood above.
           </li>
         </ul>
@@ -50,13 +55,16 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
-import { secureSave, secureLoad } from '../utils/security'
+import { secureLoadSession } from '../utils/security'
+import { createMoodLog, fetchMoodLogs } from '../services/dataService'
 
 const selectedMood = ref('')
 const journalText = ref('')
 const errorMessage = ref('')
 const moodLogs = ref([])
-let storageKey = ''
+const currentUser = ref(null)
+const isLoading = ref(true)
+const isSaving = ref(false)
 
 const sanitizeHTML = (str) => {
   return str.replace(/[&<>'"]/g, 
@@ -64,16 +72,24 @@ const sanitizeHTML = (str) => {
   )
 }
 
-onMounted(() => {
-  const session = secureLoad('safespace_session')
-  if (session) {
-    storageKey = `safespace_logs_${session.username}`
-    const savedLogs = secureLoad(storageKey)
-    if (savedLogs) moodLogs.value = savedLogs
+onMounted(async () => {
+  currentUser.value = secureLoadSession('safespace_session')
+  if (!currentUser.value?.uid) {
+    errorMessage.value = 'Please log in again before saving mood logs.'
+    isLoading.value = false
+    return
+  }
+
+  try {
+    moodLogs.value = await fetchMoodLogs(currentUser.value.uid)
+  } catch (error) {
+    errorMessage.value = `Could not load mood logs: ${error.message}`
+  } finally {
+    isLoading.value = false
   }
 })
 
-const saveMoodLog = () => {
+const saveMoodLog = async () => {
   if (!selectedMood.value) {
     errorMessage.value = 'Please select an emotion before saving.'
     return
@@ -81,18 +97,21 @@ const saveMoodLog = () => {
   errorMessage.value = ''
   
   const sanitizedText = sanitizeHTML(journalText.value)
-
-  const newLog = {
-    id: Date.now(),
-    mood: selectedMood.value,
-    text: sanitizedText,
-    date: new Date().toLocaleString()
+  
+  try {
+    isSaving.value = true
+    const newLog = await createMoodLog({
+      user: currentUser.value,
+      mood: selectedMood.value,
+      text: sanitizedText
+    })
+    moodLogs.value.unshift(newLog)
+    selectedMood.value = ''
+    journalText.value = ''
+  } catch (error) {
+    errorMessage.value = `Could not save mood log: ${error.message}`
+  } finally {
+    isSaving.value = false
   }
-  
-  moodLogs.value.unshift(newLog)
-  secureSave(storageKey, moodLogs.value)
-  
-  selectedMood.value = ''
-  journalText.value = ''
 }
 </script>
