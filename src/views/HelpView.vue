@@ -46,9 +46,7 @@
             <div class="mb-4">
               <input type="text" class="form-control bg-light border-0 rounded-pill px-4 py-3" placeholder="Search clinics, keywords...">
             </div>
-            <div class="bg-light rounded-4 d-flex align-items-center justify-content-center w-100" style="height: 300px; border: 1px dashed #cbd5e1;">
-              <span class="text-muted fs-4 fw-medium">Map API Integration Pending</span>
-            </div>
+            <ClinicMap :clinics="clinics" />
           </div>
         </div>
       </div>
@@ -88,6 +86,7 @@
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
+import ClinicMap from '../components/ClinicMap.vue'
 import InteractiveDataTable from '../components/InteractiveDataTable.vue'
 import { secureLoadSession } from '../utils/security'
 import {
