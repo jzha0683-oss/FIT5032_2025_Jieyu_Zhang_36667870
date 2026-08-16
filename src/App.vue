@@ -1,6 +1,7 @@
 <template>
   <div v-if="!isLoginPage" class="app-layout">
     <NavBar />
+    <ConnectionStatus />
     
     <!-- Main content container pushes to the right of the sidebar -->
     <main class="main-content">
@@ -15,6 +16,7 @@
 <script setup>
 import { computed } from 'vue'
 import { useRoute, RouterView } from 'vue-router'
+import ConnectionStatus from './components/ConnectionStatus.vue'
 import NavBar from './components/NavBar.vue'
 
 const route = useRoute()

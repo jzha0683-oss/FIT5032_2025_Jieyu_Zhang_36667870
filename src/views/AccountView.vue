@@ -46,22 +46,62 @@
       </div>
     </div>
 
-    <!-- Admin User Management Dashboard -->
     <div v-if="currentUser && currentUser.role === 'admin'" class="card border-0 shadow-sm rounded-4 border-danger mb-4">
       <div class="card-body p-4">
-        <h5 class="fw-bold text-danger mb-2">System Database (Admin Only)</h5>
-        <p class="text-secondary small mb-4">View and manage all encrypted accounts registered on this device.</p>
-        
-        <ul class="list-group">
-          <li v-for="user in allUsers" :key="user.username" class="list-group-item d-flex justify-content-between align-items-center bg-light mb-2 rounded-3 border-0 p-3">
-            <div>
-              <span class="fw-bold me-3">{{ user.username }}</span>
-              <span class="badge bg-secondary">{{ user.role }}</span>
+        <div class="d-flex flex-column flex-lg-row justify-content-between gap-3 mb-4">
+          <div>
+            <h5 class="fw-bold text-danger mb-2">Admin Dashboard</h5>
+            <p class="text-secondary small mb-0">Firestore overview for SafeSpace operations and community health activity.</p>
+          </div>
+          <button class="btn btn-outline-danger rounded-pill px-4 fw-bold" :disabled="isLoadingAdmin" @click="loadAdminDashboard">
+            {{ isLoadingAdmin ? 'Refreshing...' : 'Refresh' }}
+          </button>
+        </div>
+
+        <div class="row g-3 mb-4">
+          <div v-for="card in adminCards" :key="card.label" class="col-6 col-xl-3">
+            <div class="bg-light rounded-3 p-3 h-100">
+              <p class="text-secondary small fw-bold mb-2">{{ card.label }}</p>
+              <div class="fs-3 fw-bold text-dark">{{ card.value }}</div>
             </div>
-            <button class="btn btn-sm btn-danger fw-bold" @click="deleteUser(user.username)">Terminate Account</button>
-          </li>
-          <li v-if="allUsers.length === 0" class="list-group-item bg-light border-0 text-muted">No student accounts found.</li>
-        </ul>
+          </div>
+        </div>
+
+        <div class="row g-4">
+          <div class="col-12 col-xl-4">
+            <h6 class="fw-bold mb-3">Role Distribution</h6>
+            <div v-for="role in roleRows" :key="role.role" class="d-flex justify-content-between border-bottom py-2">
+              <span class="text-secondary">{{ role.role }}</span>
+              <span class="fw-bold">{{ role.count }}</span>
+            </div>
+          </div>
+          <div class="col-12 col-xl-8">
+            <h6 class="fw-bold mb-3">Registered Users</h6>
+            <div class="table-responsive">
+              <table class="table align-middle">
+                <thead class="table-light">
+                  <tr>
+                    <th>Anonymous ID</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="user in allUsers" :key="user.id">
+                    <td class="fw-bold">{{ user.username || 'N/A' }}</td>
+                    <td>{{ user.email || 'N/A' }}</td>
+                    <td><span class="badge bg-dark">{{ user.role || 'student' }}</span></td>
+                    <td>{{ user.status || 'active' }}</td>
+                  </tr>
+                  <tr v-if="allUsers.length === 0">
+                    <td colspan="4" class="text-center text-muted py-4">No users found.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -95,14 +135,17 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { computed, ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { secureSave, secureLoad, secureLoadSession } from '../utils/security'
 import { logoutUser } from '../services/authService'
+import { fetchAdminDashboardStats, fetchUsers } from '../services/dataService'
 
 const router = useRouter()
 const currentUser = ref(null)
 const allUsers = ref([])
+const adminStats = ref(null)
+const isLoadingAdmin = ref(false)
 
 // Profile and SOS
 const profileData = ref({ alias: '', age: '', school: '', bio: '' })
@@ -110,14 +153,13 @@ const profileMessage = ref('')
 const sosUrl = ref('')
 const sosMessage = ref('')
 
-onMounted(() => {
+onMounted(async () => {
   const session = secureLoadSession('safespace_session')
   if (session) {
     currentUser.value = session
     
-    // Load admin panel users
     if (session.role === 'admin') {
-      allUsers.value = secureLoad('safespace_users') || []
+      await loadAdminDashboard()
     }
 
     // Load Profile
@@ -131,6 +173,37 @@ onMounted(() => {
     sosUrl.value = sosLinks[session.username] || ''
   }
 })
+
+const adminCards = computed(() => {
+  const stats = adminStats.value || {}
+  return [
+    { label: 'USERS', value: stats.users || 0 },
+    { label: 'MOOD LOGS', value: stats.moodLogs || 0 },
+    { label: 'POSTS', value: stats.communityPosts || 0 },
+    { label: 'EMAILS', value: stats.emailRequests || 0 },
+    { label: 'CLINICS', value: stats.clinics || 0 },
+    { label: 'RESOURCES', value: stats.resources || 0 },
+    { label: 'RATINGS', value: stats.ratings || 0 }
+  ]
+})
+
+const roleRows = computed(() =>
+  Object.entries(adminStats.value?.roleCounts || {}).map(([role, count]) => ({ role, count }))
+)
+
+const loadAdminDashboard = async () => {
+  try {
+    isLoadingAdmin.value = true
+    const [stats, users] = await Promise.all([
+      fetchAdminDashboardStats(),
+      fetchUsers()
+    ])
+    adminStats.value = stats
+    allUsers.value = users
+  } finally {
+    isLoadingAdmin.value = false
+  }
+}
 
 const saveSosUrl = () => {
   const sosLinks = secureLoad('safespace_sos_links') || {}
@@ -146,35 +219,6 @@ const saveProfile = () => {
   secureSave('safespace_profiles', profiles)
   profileMessage.value = 'Profile updated!'
   setTimeout(() => profileMessage.value = '', 3000)
-}
-
-const deleteUser = (targetUsername) => {
-  if(confirm(`Are you sure you want to terminate ${targetUsername}? Their posts will be anonymized.`)) {
-    // 1. Delete user from auth db
-    allUsers.value = allUsers.value.filter(u => u.username !== targetUsername)
-    secureSave('safespace_users', allUsers.value)
-
-    // 2. Anonymize community posts and replies
-    let posts = secureLoad('safespace_community_posts') || []
-    posts = posts.map(p => {
-      if (p.author === targetUsername) {
-        p.author = 'Cancelled Account'
-        p.role = 'cancelled'
-      }
-      p.replies = p.replies.map(r => {
-        if (r.author === targetUsername) r.author = 'Cancelled Account'
-        return r
-      })
-      return p
-    })
-    secureSave('safespace_community_posts', posts)
-
-    // 3. Clear private logs & profiles
-    localStorage.removeItem(btoa(encodeURIComponent(`safespace_logs_${targetUsername}`)))
-    const profiles = secureLoad('safespace_profiles') || {}
-    delete profiles[targetUsername]
-    secureSave('safespace_profiles', profiles)
-  }
 }
 
 const logout = async () => {

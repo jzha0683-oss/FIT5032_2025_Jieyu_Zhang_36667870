@@ -22,8 +22,22 @@
         </div>
         
         <button class="btn btn-primary px-5 py-2 rounded-pill shadow-sm fw-bold" :disabled="isSaving" @click="saveMoodLog">
-          {{ isSaving ? 'Saving...' : 'Secure Save' }}
+          {{ isSaving ? 'Saving...' : isOnline ? 'Secure Save' : 'Save Offline' }}
         </button>
+      </div>
+    </div>
+
+    <div v-if="offlineDrafts.length > 0" class="card border-0 shadow-sm rounded-4 mb-4">
+      <div class="card-body p-4">
+        <div class="d-flex flex-column flex-lg-row justify-content-between gap-3 align-items-lg-center">
+          <div>
+            <h5 class="fw-bold mb-2">Offline Draft Queue</h5>
+            <p class="text-secondary small mb-0">{{ offlineDrafts.length }} private mood check-in{{ offlineDrafts.length === 1 ? '' : 's' }} saved locally while offline.</p>
+          </div>
+          <button class="btn btn-success rounded-pill px-4 fw-bold" :disabled="!isOnline || isSyncing" @click="syncOfflineDrafts">
+            {{ isSyncing ? 'Syncing...' : 'Sync to Cloud' }}
+          </button>
+        </div>
       </div>
     </div>
 
@@ -76,7 +90,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, onUnmounted } from 'vue'
 import { secureLoadSession } from '../utils/security'
 import { createMoodLog, fetchMoodLogs } from '../services/dataService'
 import { buildCsv, csvToBase64, downloadCsv } from '../utils/exportCsv'
@@ -89,6 +103,9 @@ const currentUser = ref(null)
 const isLoading = ref(true)
 const isSaving = ref(false)
 const isEmailing = ref(false)
+const isOnline = ref(navigator.onLine)
+const isSyncing = ref(false)
+const offlineDrafts = ref([])
 const supportEmail = ref('')
 const emailMessage = ref('')
 
@@ -98,13 +115,32 @@ const sanitizeHTML = (str) => {
   )
 }
 
+const offlineStorageKey = () => `safespace_offline_mood_${currentUser.value?.uid || 'anonymous'}`
+
+const loadOfflineDrafts = () => {
+  const rawDrafts = localStorage.getItem(offlineStorageKey())
+  offlineDrafts.value = rawDrafts ? JSON.parse(rawDrafts) : []
+}
+
+const saveOfflineDrafts = () => {
+  localStorage.setItem(offlineStorageKey(), JSON.stringify(offlineDrafts.value))
+}
+
+const updateOnlineStatus = () => {
+  isOnline.value = navigator.onLine
+}
+
 onMounted(async () => {
+  window.addEventListener('online', updateOnlineStatus)
+  window.addEventListener('offline', updateOnlineStatus)
   currentUser.value = secureLoadSession('safespace_session')
   if (!currentUser.value?.uid) {
     errorMessage.value = 'Please log in again before saving mood logs.'
     isLoading.value = false
     return
   }
+
+  loadOfflineDrafts()
 
   try {
     moodLogs.value = await fetchMoodLogs(currentUser.value.uid)
@@ -115,6 +151,11 @@ onMounted(async () => {
   }
 })
 
+onUnmounted(() => {
+  window.removeEventListener('online', updateOnlineStatus)
+  window.removeEventListener('offline', updateOnlineStatus)
+})
+
 const saveMoodLog = async () => {
   if (!selectedMood.value) {
     errorMessage.value = 'Please select an emotion before saving.'
@@ -123,6 +164,22 @@ const saveMoodLog = async () => {
   errorMessage.value = ''
   
   const sanitizedText = sanitizeHTML(journalText.value)
+
+  if (!isOnline.value) {
+    const offlineLog = {
+      id: `offline-${Date.now()}`,
+      mood: selectedMood.value,
+      text: sanitizedText,
+      date: new Date().toLocaleString(),
+      offline: true
+    }
+    offlineDrafts.value.unshift(offlineLog)
+    saveOfflineDrafts()
+    moodLogs.value.unshift(offlineLog)
+    selectedMood.value = ''
+    journalText.value = ''
+    return
+  }
   
   try {
     isSaving.value = true
@@ -138,6 +195,29 @@ const saveMoodLog = async () => {
     errorMessage.value = `Could not save mood log: ${error.message}`
   } finally {
     isSaving.value = false
+  }
+}
+
+const syncOfflineDrafts = async () => {
+  if (!isOnline.value || offlineDrafts.value.length === 0) return
+
+  try {
+    isSyncing.value = true
+    const draftsToSync = [...offlineDrafts.value].reverse()
+    for (const draft of draftsToSync) {
+      await createMoodLog({
+        user: currentUser.value,
+        mood: draft.mood,
+        text: draft.text
+      })
+    }
+    offlineDrafts.value = []
+    saveOfflineDrafts()
+    moodLogs.value = await fetchMoodLogs(currentUser.value.uid)
+  } catch (error) {
+    errorMessage.value = `Could not sync offline drafts: ${error.message}`
+  } finally {
+    isSyncing.value = false
   }
 }
 

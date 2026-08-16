@@ -116,3 +116,38 @@ export const saveClinicRating = async ({ clinicId, user, score }) => {
   await setDoc(doc(db, 'ratings', `${clinicId}_${user.uid}`), payload, { merge: true })
   return payload
 }
+
+export const fetchUsers = async () => {
+  const snapshot = await getDocs(collection(db, 'users'))
+  return mapSnapshot(snapshot).sort((a, b) => (a.username || '').localeCompare(b.username || ''))
+}
+
+export const fetchAdminDashboardStats = async () => {
+  const [users, posts, moodLogs, clinics, resources, ratings, emailRequests] = await Promise.all([
+    getDocs(collection(db, 'users')),
+    getDocs(collection(db, 'communityPosts')),
+    getDocs(collection(db, 'moodLogs')),
+    getDocs(collection(db, 'clinics')),
+    getDocs(collection(db, 'resources')),
+    getDocs(collection(db, 'ratings')),
+    getDocs(collection(db, 'emailRequests'))
+  ])
+
+  const userRows = mapSnapshot(users)
+  const roleCounts = userRows.reduce((summary, user) => {
+    const role = user.role || 'unknown'
+    summary[role] = (summary[role] || 0) + 1
+    return summary
+  }, {})
+
+  return {
+    users: users.size,
+    communityPosts: posts.size,
+    moodLogs: moodLogs.size,
+    clinics: clinics.size,
+    resources: resources.size,
+    ratings: ratings.size,
+    emailRequests: emailRequests.size,
+    roleCounts
+  }
+}
