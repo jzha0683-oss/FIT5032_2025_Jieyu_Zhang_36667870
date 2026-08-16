@@ -1,12 +1,12 @@
 <template>
   <!-- Floating emergency actions (Restored original UI) -->
   <div class="emergency-actions">
-    <button class="btn-sos" @click="triggerCustomSOS">SOS</button>
-    <a href="https://www.google.com" class="btn-quick-exit">Quick Exit</a>
+    <button class="btn-sos" type="button" aria-label="Open your emergency SOS exit link" @click="triggerCustomSOS">SOS</button>
+    <a href="https://www.google.com" class="btn-quick-exit" aria-label="Quick exit to Google">Quick Exit</a>
   </div>
 
   <!-- Desktop Sidebar (Restored original UI) -->
-  <nav class="sidebar bg-white border-end shadow-sm d-none d-lg-flex flex-column p-4">
+  <nav class="sidebar bg-white border-end shadow-sm d-none d-lg-flex flex-column p-4" aria-label="Primary navigation">
     <router-link class="navbar-brand fw-bold fs-3 mb-5 text-dark text-decoration-none" to="/">
       SafeSpace
     </router-link>
@@ -31,10 +31,18 @@
   </nav>
 
   <!-- Mobile Topbar (Restored original UI) -->
-  <nav class="navbar navbar-light bg-white border-bottom fixed-top d-lg-none px-3 shadow-sm">
+  <nav class="navbar navbar-light bg-white border-bottom fixed-top d-lg-none px-3 shadow-sm" aria-label="Mobile navigation">
     <router-link class="navbar-brand fw-bold" to="/">SafeSpace</router-link>
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mobileMenu">
-      <span class="navbar-toggler-icon"></span>
+    <button
+      class="navbar-toggler"
+      type="button"
+      data-bs-toggle="collapse"
+      data-bs-target="#mobileMenu"
+      aria-controls="mobileMenu"
+      aria-expanded="false"
+      aria-label="Toggle navigation menu"
+    >
+      <span class="navbar-toggler-icon" aria-hidden="true"></span>
     </button>
     <div class="collapse navbar-collapse mt-3 pb-3" id="mobileMenu">
       <ul class="navbar-nav">

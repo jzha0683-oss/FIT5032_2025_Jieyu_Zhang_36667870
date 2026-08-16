@@ -1,24 +1,25 @@
 <template>
   <div>
     <div class="d-flex flex-column flex-lg-row gap-2 mb-3">
-      <select v-model="selectedClinicId" class="form-select bg-light border-0 rounded-pill px-4" @change="focusSelectedClinic">
+      <label for="clinic-map-selector" class="visually-hidden">Select clinic on map</label>
+      <select id="clinic-map-selector" v-model="selectedClinicId" class="form-select bg-light border-0 rounded-pill px-4" @change="focusSelectedClinic">
         <option value="">Select a clinic...</option>
         <option v-for="clinic in clinicsWithCoordinates" :key="clinic.id" :value="clinic.id">
           {{ clinic.name }}
         </option>
       </select>
-      <button class="btn btn-outline-primary rounded-pill px-4 fw-bold" @click="detectLocation">
+      <button type="button" class="btn btn-outline-primary rounded-pill px-4 fw-bold" @click="detectLocation">
         Use My Location
       </button>
     </div>
 
-    <div ref="mapElement" class="clinic-map rounded-4"></div>
+    <div ref="mapElement" class="clinic-map rounded-4" role="application" aria-label="Interactive clinic map showing nearby support services"></div>
 
     <div v-if="selectedClinic" class="bg-light rounded-4 p-3 mt-3">
       <h6 class="fw-bold mb-2">{{ selectedClinic.name }}</h6>
       <p class="text-secondary small mb-2">{{ selectedClinic.address || 'Address not available' }}</p>
       <p v-if="distanceText" class="text-secondary small mb-2">Approximate distance: {{ distanceText }}</p>
-      <a class="btn btn-primary btn-sm rounded-pill px-4 fw-bold" :href="directionsUrl" target="_blank" rel="noopener">
+      <a class="btn btn-primary btn-sm rounded-pill px-4 fw-bold" :href="directionsUrl" target="_blank" rel="noopener" :aria-label="`Open directions to ${selectedClinic.name} in a new tab`">
         Open Directions
       </a>
     </div>

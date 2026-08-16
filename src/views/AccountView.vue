@@ -17,7 +17,7 @@
               <p class="text-secondary mb-2 fs-6">Email: {{ currentUser.email }}</p>
               <p class="text-secondary mb-2 fs-6">Firebase UID: {{ currentUser.uid }}</p>
               <p class="text-secondary mb-4 fs-6">Role: <span class="badge bg-dark px-3 py-2 ms-2">{{ currentUser.role.toUpperCase() }}</span></p>
-              <button class="btn btn-outline-danger px-5 py-2 rounded-pill fw-bold" @click="logout">Logout & Clear Session</button>
+              <button type="button" class="btn btn-outline-danger px-5 py-2 rounded-pill fw-bold" @click="logout">Logout & Clear Session</button>
             </div>
           </div>
         </div>
@@ -31,16 +31,16 @@
             
             <!-- SOS URL Configuration -->
             <div class="mb-4">
-              <label class="form-label text-dark fw-medium">Emergency SOS Link</label>
+              <label for="sos-url" class="form-label text-dark fw-medium">Emergency SOS Link</label>
               <p class="small text-muted mb-2">Update the URL your SOS button redirects to.</p>
               <div class="d-flex gap-2">
-                <input type="url" v-model="sosUrl" class="form-control bg-light border-0 rounded-3" placeholder="e.g. https://www.google.com">
-                <button class="btn btn-dark px-4 fw-bold rounded-3" @click="saveSosUrl">Save</button>
+                <input id="sos-url" type="url" v-model="sosUrl" class="form-control bg-light border-0 rounded-3" placeholder="e.g. https://www.google.com">
+                <button type="button" class="btn btn-dark px-4 fw-bold rounded-3" @click="saveSosUrl">Save</button>
               </div>
-              <div v-if="sosMessage" class="text-success small fw-bold mt-2">{{ sosMessage }}</div>
+              <div v-if="sosMessage" class="text-success small fw-bold mt-2" role="status">{{ sosMessage }}</div>
             </div>
             
-            <button class="btn btn-outline-danger px-5 py-3 rounded-4 fw-bold w-100 mt-2" @click="wipeData">Wipe Local Device Data</button>
+            <button type="button" class="btn btn-outline-danger px-5 py-3 rounded-4 fw-bold w-100 mt-2" @click="wipeData">Wipe Local Device Data</button>
           </div>
         </div>
       </div>
@@ -53,7 +53,7 @@
             <h5 class="fw-bold text-danger mb-2">Admin Dashboard</h5>
             <p class="text-secondary small mb-0">Firestore overview for SafeSpace operations and community health activity.</p>
           </div>
-          <button class="btn btn-outline-danger rounded-pill px-4 fw-bold" :disabled="isLoadingAdmin" @click="loadAdminDashboard">
+          <button type="button" class="btn btn-outline-danger rounded-pill px-4 fw-bold" :disabled="isLoadingAdmin" @click="loadAdminDashboard">
             {{ isLoadingAdmin ? 'Refreshing...' : 'Refresh' }}
           </button>
         </div>
@@ -79,6 +79,7 @@
             <h6 class="fw-bold mb-3">Registered Users</h6>
             <div class="table-responsive">
               <table class="table align-middle">
+                <caption class="visually-hidden">Registered SafeSpace users visible to administrators</caption>
                 <thead class="table-light">
                   <tr>
                     <th>Anonymous ID</th>
@@ -114,20 +115,24 @@
         <form @submit.prevent="saveProfile">
           <div class="row g-3 mb-4">
             <div class="col-md-4">
-              <input type="text" v-model="profileData.alias" class="form-control bg-light border-0 p-3 rounded-3" placeholder="Alias: e.g. SilentWolf">
+              <label for="profile-alias" class="visually-hidden">Profile alias</label>
+              <input id="profile-alias" type="text" v-model="profileData.alias" class="form-control bg-light border-0 p-3 rounded-3" placeholder="Alias: e.g. SilentWolf">
             </div>
             <div class="col-md-2">
-              <input type="number" v-model="profileData.age" class="form-control bg-light border-0 p-3 rounded-3" placeholder="Age: 16">
+              <label for="profile-age" class="visually-hidden">Profile age</label>
+              <input id="profile-age" type="number" v-model="profileData.age" class="form-control bg-light border-0 p-3 rounded-3" placeholder="Age: 16">
             </div>
             <div class="col-md-6">
-              <input type="text" v-model="profileData.school" class="form-control bg-light border-0 p-3 rounded-3" placeholder="School: (Optional)">
+              <label for="profile-school" class="visually-hidden">Profile school</label>
+              <input id="profile-school" type="text" v-model="profileData.school" class="form-control bg-light border-0 p-3 rounded-3" placeholder="School: (Optional)">
             </div>
           </div>
           <div class="mb-4">
-            <textarea v-model="profileData.bio" class="form-control bg-light border-0 p-3 rounded-3" rows="3" placeholder="Public Bio: (No identifying details)..."></textarea>
+            <label for="profile-bio" class="visually-hidden">Profile bio</label>
+            <textarea id="profile-bio" v-model="profileData.bio" class="form-control bg-light border-0 p-3 rounded-3" rows="3" placeholder="Public Bio: (No identifying details)..."></textarea>
           </div>
           <button type="submit" class="btn btn-primary px-5 py-3 rounded-pill shadow-sm fw-bold">Save Profile Details</button>
-          <span v-if="profileMessage" class="text-success ms-3 fw-bold">{{ profileMessage }}</span>
+          <span v-if="profileMessage" class="text-success ms-3 fw-bold" role="status">{{ profileMessage }}</span>
         </form>
       </div>
     </div>

@@ -8,7 +8,7 @@
         :aria-label="`Search ${title}`"
         :placeholder="`Search ${title.toLowerCase()}...`"
       >
-      <span class="text-secondary small align-self-lg-center">{{ filteredRows.length }} results</span>
+      <span class="text-secondary small align-self-lg-center" role="status">{{ filteredRows.length }} results</span>
     </div>
 
     <div class="row g-2 mb-3">
@@ -25,10 +25,11 @@
 
     <div class="table-responsive">
       <table class="table table-hover align-middle mb-0">
+        <caption class="visually-hidden">{{ title }} searchable and sortable data table</caption>
         <thead class="table-light">
           <tr>
             <th v-for="column in columns" :key="column.key" scope="col">
-              <button class="btn btn-link p-0 fw-bold text-dark text-decoration-none" @click="toggleSort(column.key)">
+              <button type="button" class="btn btn-link p-0 fw-bold text-dark text-decoration-none" :aria-label="`Sort ${title} by ${column.label}`" @click="toggleSort(column.key)">
                 {{ column.label }}
                 <span v-if="sortKey === column.key" aria-hidden="true">{{ sortDirection === 'asc' ? '↑' : '↓' }}</span>
               </button>
@@ -52,8 +53,8 @@
     <div class="d-flex justify-content-between align-items-center mt-3">
       <span class="text-secondary small">Page {{ currentPage }} of {{ totalPages }}</span>
       <div class="btn-group" role="group" :aria-label="`${title} pagination`">
-        <button class="btn btn-outline-secondary btn-sm" :disabled="currentPage === 1" @click="currentPage--">Previous</button>
-        <button class="btn btn-outline-secondary btn-sm" :disabled="currentPage === totalPages" @click="currentPage++">Next</button>
+        <button type="button" class="btn btn-outline-secondary btn-sm" :disabled="currentPage === 1" @click="currentPage--">Previous</button>
+        <button type="button" class="btn btn-outline-secondary btn-sm" :disabled="currentPage === totalPages" @click="currentPage++">Next</button>
       </div>
     </div>
   </div>

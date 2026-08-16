@@ -7,7 +7,8 @@
         <div class="card border-0 shadow-sm rounded-4 h-100">
           <div class="card-body p-4 text-center">
             <h5 class="fw-bold mb-3">Rate Support Clinic</h5>
-            <select v-model="selectedClinicId" class="form-select bg-light border-0 rounded-3 mb-3" @change="loadRatings">
+            <label for="rating-clinic" class="visually-hidden">Clinic to rate</label>
+            <select id="rating-clinic" v-model="selectedClinicId" class="form-select bg-light border-0 rounded-3 mb-3" @change="loadRatings">
               <option v-for="clinic in clinics" :key="clinic.id" :value="clinic.id">
                 {{ clinic.name }}
               </option>
@@ -23,11 +24,14 @@
 
               <div class="d-flex justify-content-center gap-2">
                 <button
+                  type="button"
                   class="btn rounded-circle fw-bold"
                   :class="userCurrentScore === star ? 'btn-warning text-white' : 'btn-outline-warning'"
                   style="width: 45px; height: 45px;"
                   v-for="star in 5"
                   :key="star"
+                  :aria-label="`Rate selected clinic ${star} star${star === 1 ? '' : 's'}`"
+                  :aria-pressed="userCurrentScore === star"
                   @click="submitRating(star)"
                 >
                   {{ star }}
@@ -44,7 +48,8 @@
           <div class="card-body p-4">
             <h5 class="fw-bold mb-4">Find Clinics</h5>
             <div class="mb-4">
-              <input type="text" class="form-control bg-light border-0 rounded-pill px-4 py-3" placeholder="Search clinics, keywords...">
+              <label for="clinic-keyword-search" class="visually-hidden">Search clinics and keywords</label>
+              <input id="clinic-keyword-search" type="search" class="form-control bg-light border-0 rounded-pill px-4 py-3" placeholder="Search clinics, keywords...">
             </div>
             <ClinicMap :clinics="clinics" />
           </div>
@@ -59,7 +64,7 @@
             <h5 class="fw-bold mb-1">Clinic Directory</h5>
             <p class="text-secondary small mb-0">Search, sort, and filter youth-friendly support services.</p>
           </div>
-          <button class="btn btn-outline-primary btn-sm rounded-pill px-4 fw-bold" :disabled="clinics.length === 0" @click="exportClinics">
+          <button type="button" class="btn btn-outline-primary btn-sm rounded-pill px-4 fw-bold" :disabled="clinics.length === 0" @click="exportClinics">
             Export CSV
           </button>
         </div>
@@ -74,7 +79,7 @@
             <h5 class="fw-bold mb-1">Support Resources</h5>
             <p class="text-secondary small mb-0">Browse mental health resources and emergency support information.</p>
           </div>
-          <button class="btn btn-outline-primary btn-sm rounded-pill px-4 fw-bold" :disabled="resources.length === 0" @click="exportResources">
+          <button type="button" class="btn btn-outline-primary btn-sm rounded-pill px-4 fw-bold" :disabled="resources.length === 0" @click="exportResources">
             Export CSV
           </button>
         </div>

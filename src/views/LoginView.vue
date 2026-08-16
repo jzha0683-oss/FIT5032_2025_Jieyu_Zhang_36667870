@@ -7,32 +7,32 @@
       </div>
 
       <div class="mb-4">
-        <label class="form-label fw-medium text-secondary">Email</label>
-        <input type="email" v-model.trim="authForm.email" class="form-control bg-light border-0 p-3 rounded-3" placeholder="student@example.com">
+        <label for="login-email" class="form-label fw-medium text-secondary">Email</label>
+        <input id="login-email" type="email" v-model.trim="authForm.email" class="form-control bg-light border-0 p-3 rounded-3" placeholder="student@example.com" autocomplete="email">
       </div>
       
       <div class="mb-4">
-        <label class="form-label fw-medium text-secondary">Password</label>
-        <input type="password" v-model="authForm.password" class="form-control bg-light border-0 p-3 rounded-3" placeholder="Enter password">
+        <label for="login-password" class="form-label fw-medium text-secondary">Password</label>
+        <input id="login-password" type="password" v-model="authForm.password" class="form-control bg-light border-0 p-3 rounded-3" placeholder="Enter password" autocomplete="current-password">
       </div>
 
       <!-- Register Fields -->
       <div v-if="isRegistering">
         <div class="mb-4">
-          <label class="form-label fw-medium text-secondary">Anonymous ID (Alphanumeric only)</label>
-          <input type="text" v-model.trim="authForm.username" class="form-control bg-light border-0 p-3 rounded-3" placeholder="Enter anonymous ID">
+          <label for="register-username" class="form-label fw-medium text-secondary">Anonymous ID (Alphanumeric only)</label>
+          <input id="register-username" type="text" v-model.trim="authForm.username" class="form-control bg-light border-0 p-3 rounded-3" placeholder="Enter anonymous ID" autocomplete="username">
         </div>
 
         <div class="mb-4">
-          <label class="form-label fw-medium text-secondary">Confirm Password</label>
-          <input type="password" v-model="authForm.confirmPassword" class="form-control bg-light border-0 p-3 rounded-3" placeholder="Re-enter password">
+          <label for="register-confirm-password" class="form-label fw-medium text-secondary">Confirm Password</label>
+          <input id="register-confirm-password" type="password" v-model="authForm.confirmPassword" class="form-control bg-light border-0 p-3 rounded-3" placeholder="Re-enter password" autocomplete="new-password">
         </div>
 
         <!-- Gatekeeper Question -->
         <div class="mb-4">
-          <label class="form-label fw-medium text-secondary">Community Verification</label>
-          <p class="small text-muted mb-2">To keep this space safe, please answer: What does "TW" stand for in mental health communities?</p>
-          <select v-model="gatekeeperAnswer" class="form-select bg-light border-0 p-3 rounded-3">
+          <label for="community-verification" class="form-label fw-medium text-secondary">Community Verification</label>
+          <p id="community-verification-help" class="small text-muted mb-2">To keep this space safe, please answer: What does "TW" stand for in mental health communities?</p>
+          <select id="community-verification" v-model="gatekeeperAnswer" class="form-select bg-light border-0 p-3 rounded-3" aria-describedby="community-verification-help">
             <option value="">Select answer...</option>
             <option value="time_waste">Time Waste</option>
             <option value="trigger_warning">Trigger Warning</option>
@@ -41,11 +41,11 @@
         </div>
       </div>
 
-      <div v-if="authError" class="text-danger small mb-4 fw-bold text-center">{{ authError }}</div>
-      <div v-if="authSuccess" class="text-success small mb-4 fw-bold text-center">{{ authSuccess }}</div>
+      <div v-if="authError" class="text-danger small mb-4 fw-bold text-center" role="alert">{{ authError }}</div>
+      <div v-if="authSuccess" class="text-success small mb-4 fw-bold text-center" role="status">{{ authSuccess }}</div>
 
       <div v-if="!isRegistering">
-        <button class="btn btn-primary w-100 py-3 rounded-3 fw-bold shadow-sm mb-3" :disabled="isSubmitting" @click="login">
+        <button type="button" class="btn btn-primary w-100 py-3 rounded-3 fw-bold shadow-sm mb-3" :disabled="isSubmitting" @click="login">
           {{ isSubmitting ? 'Signing in...' : 'Secure Login' }}
         </button>
         <p class="text-center text-secondary small">
@@ -54,7 +54,7 @@
       </div>
       
       <div v-else>
-        <button class="btn btn-dark w-100 py-3 rounded-3 fw-bold shadow-sm mb-3" :disabled="isSubmitting" @click="register">
+        <button type="button" class="btn btn-dark w-100 py-3 rounded-3 fw-bold shadow-sm mb-3" :disabled="isSubmitting" @click="register">
           {{ isSubmitting ? 'Creating account...' : 'Register' }}
         </button>
         <p class="text-center text-secondary small">

@@ -2,11 +2,11 @@
   <div class="container-fluid p-0 position-relative">
     
     <!-- Profile Modal Overlay -->
-    <div v-if="showProfile" class="profile-modal-overlay d-flex align-items-center justify-content-center" @click.self="showProfile = false">
+    <div v-if="showProfile" class="profile-modal-overlay d-flex align-items-center justify-content-center" role="dialog" aria-modal="true" aria-labelledby="profile-modal-title" @click.self="showProfile = false">
       <div class="card border-0 shadow-lg rounded-4 p-4" style="width: 350px; z-index: 1050;">
         <div class="d-flex justify-content-between align-items-center mb-3">
-          <h5 class="fw-bold m-0 text-dark">User Profile</h5>
-          <button class="btn-close" @click="showProfile = false"></button>
+          <h5 id="profile-modal-title" class="fw-bold m-0 text-dark">User Profile</h5>
+          <button type="button" class="btn-close" aria-label="Close profile dialog" @click="showProfile = false"></button>
         </div>
         <div v-if="activeProfile" class="text-start">
           <p class="mb-2"><strong>Alias:</strong> {{ activeProfile.alias || 'Anonymous' }}</p>
@@ -32,9 +32,10 @@
     <!-- Post Box -->
     <div class="card border-0 shadow-sm rounded-4 mb-4 bg-light">
       <div class="card-body p-4">
-        <textarea v-model="newPostText" class="form-control border-0 bg-white p-3 rounded-3 mb-3" rows="3" placeholder="Share your thoughts anonymously..."></textarea>
+        <label for="community-post" class="visually-hidden">New anonymous community post</label>
+        <textarea id="community-post" v-model="newPostText" class="form-control border-0 bg-white p-3 rounded-3 mb-3" rows="3" placeholder="Share your thoughts anonymously..."></textarea>
         <div class="text-end">
-          <button class="btn btn-dark px-4 py-2 rounded-pill fw-bold" :disabled="isSaving" @click="publishPost">
+          <button type="button" class="btn btn-dark px-4 py-2 rounded-pill fw-bold" :disabled="isSaving" @click="publishPost">
             {{ isSaving ? 'Publishing...' : 'Publish Post' }}
           </button>
         </div>
@@ -49,17 +50,19 @@
             
             <div class="d-flex align-items-center mb-3">
               <!-- Avatar (Clickable unless cancelled) -->
-              <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center fw-bold me-3" 
+              <button type="button"
+                   class="avatar-button bg-primary text-white rounded-circle d-flex align-items-center justify-content-center fw-bold me-3 border-0"
                    :class="{'cursor-pointer shadow-sm': post.author !== 'Cancelled Account', 'bg-secondary': post.author === 'Cancelled Account'}"
-                   style="width: 45px; height: 45px; cursor: pointer;"
+                   :disabled="post.author === 'Cancelled Account'"
+                   :aria-label="`Open profile for ${post.author}`"
                    @click="openProfile(post.author)">
                 {{ post.author === 'Cancelled Account' ? 'X' : post.author.charAt(0).toUpperCase() }}
-              </div>
+              </button>
               
               <div>
                 <h6 class="fw-bold mb-0 text-dark">
                   {{ post.author }} 
-                  <span v-if="post.author !== 'Cancelled Account'" class="badge bg-light text-dark ms-2 border" style="font-size: 0.6rem; cursor: pointer;" @click="openProfile(post.author)">View Profile</span>
+                  <button v-if="post.author !== 'Cancelled Account'" type="button" class="badge bg-light text-dark ms-2 border view-profile-button" @click="openProfile(post.author)">View Profile</button>
                 </h6>
                 <small class="text-muted">{{ post.date }}</small>
               </div>
@@ -70,16 +73,16 @@
 
             <!-- Interaction Bar -->
             <div class="d-flex align-items-center gap-3 border-top pt-3">
-              <button class="btn btn-sm rounded-pill fw-medium px-3" :class="post.likes.includes(currentUser?.uid) ? 'btn-danger' : 'btn-outline-danger'" @click="toggleLike(post)">
+              <button type="button" class="btn btn-sm rounded-pill fw-medium px-3" :class="post.likes.includes(currentUser?.uid) ? 'btn-danger' : 'btn-outline-danger'" :aria-pressed="post.likes.includes(currentUser?.uid)" @click="toggleLike(post)">
                 <span v-if="post.likes.includes(currentUser?.uid)">❤️ Liked ({{ post.likes.length }})</span>
                 <span v-else>🤍 Like ({{ post.likes.length }})</span>
               </button>
               
-              <button class="btn btn-sm btn-outline-secondary rounded-pill fw-medium px-3" @click="post.showReply = !post.showReply">
+              <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill fw-medium px-3" :aria-expanded="post.showReply" @click="post.showReply = !post.showReply">
                 💬 Reply ({{ post.replies.length }})
               </button>
 
-              <button v-if="currentUser.role === 'admin'" class="btn btn-sm btn-dark rounded-pill fw-medium px-3 ms-auto" @click="deletePost(post.id)">
+              <button v-if="currentUser.role === 'admin'" type="button" class="btn btn-sm btn-dark rounded-pill fw-medium px-3 ms-auto" @click="deletePost(post.id)">
                 🗑️ Admin Delete
               </button>
             </div>
@@ -94,8 +97,9 @@
               </div>
               
               <div class="d-flex gap-2 mt-2">
-                <input type="text" v-model="post.tempReply" class="form-control form-control-sm border-0 rounded-pill px-3" placeholder="Write a reply...">
-                <button class="btn btn-sm btn-primary rounded-pill px-3 fw-bold" @click="submitReply(post)">Send</button>
+                <label :for="`reply-${post.id}`" class="visually-hidden">Reply to {{ post.author }}</label>
+                <input :id="`reply-${post.id}`" type="text" v-model="post.tempReply" class="form-control form-control-sm border-0 rounded-pill px-3" placeholder="Write a reply...">
+                <button type="button" class="btn btn-sm btn-primary rounded-pill px-3 fw-bold" @click="submitReply(post)">Send</button>
               </div>
             </div>
 
@@ -217,5 +221,15 @@ const deletePost = async (id) => {
   height: 100vh;
   background-color: rgba(0, 0, 0, 0.5);
   z-index: 1040;
+}
+
+.avatar-button {
+  width: 45px;
+  height: 45px;
+}
+
+.view-profile-button {
+  font-size: 0.6rem;
+  cursor: pointer;
 }
 </style>

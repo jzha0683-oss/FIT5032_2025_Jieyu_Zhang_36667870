@@ -6,22 +6,22 @@
       <div class="card-body p-4">
         <h5 class="fw-bold mb-4">Check-in</h5>
         
-        <div class="mb-4">
-          <label class="form-label text-secondary mb-3 fw-medium">Emotions:</label>
-          <div class="d-flex gap-3">
-            <button class="btn rounded-pill px-4 py-2 fw-medium" :class="selectedMood === 'Happy' ? 'btn-primary shadow-sm' : 'btn-outline-secondary'" @click="selectedMood = 'Happy'">Happy</button>
-            <button class="btn rounded-pill px-4 py-2 fw-medium" :class="selectedMood === 'Anxious' ? 'btn-primary shadow-sm' : 'btn-outline-secondary'" @click="selectedMood = 'Anxious'">Anxious</button>
-            <button class="btn rounded-pill px-4 py-2 fw-medium" :class="selectedMood === 'Low' ? 'btn-primary shadow-sm' : 'btn-outline-secondary'" @click="selectedMood = 'Low'">Low</button>
+        <div class="mb-4" role="group" aria-labelledby="emotion-label">
+          <p id="emotion-label" class="form-label text-secondary mb-3 fw-medium">Emotions:</p>
+          <div class="d-flex gap-3 flex-wrap">
+            <button type="button" class="btn rounded-pill px-4 py-2 fw-medium" :class="selectedMood === 'Happy' ? 'btn-primary shadow-sm' : 'btn-outline-secondary'" :aria-pressed="selectedMood === 'Happy'" @click="selectedMood = 'Happy'">Happy</button>
+            <button type="button" class="btn rounded-pill px-4 py-2 fw-medium" :class="selectedMood === 'Anxious' ? 'btn-primary shadow-sm' : 'btn-outline-secondary'" :aria-pressed="selectedMood === 'Anxious'" @click="selectedMood = 'Anxious'">Anxious</button>
+            <button type="button" class="btn rounded-pill px-4 py-2 fw-medium" :class="selectedMood === 'Low' ? 'btn-primary shadow-sm' : 'btn-outline-secondary'" :aria-pressed="selectedMood === 'Low'" @click="selectedMood = 'Low'">Low</button>
           </div>
-          <div v-if="errorMessage" class="text-danger mt-3 small fw-medium">{{ errorMessage }}</div>
+          <div v-if="errorMessage" class="text-danger mt-3 small fw-medium" role="alert">{{ errorMessage }}</div>
         </div>
 
         <div class="mb-4">
-          <label class="form-label text-secondary fw-medium">Journal (Cloud Protected Storage):</label>
-          <textarea v-model="journalText" class="form-control bg-light border-0 p-3 rounded-3" rows="4" placeholder="Type your thoughts here..."></textarea>
+          <label for="mood-journal" class="form-label text-secondary fw-medium">Journal (Cloud Protected Storage):</label>
+          <textarea id="mood-journal" v-model="journalText" class="form-control bg-light border-0 p-3 rounded-3" rows="4" placeholder="Type your thoughts here..."></textarea>
         </div>
         
-        <button class="btn btn-primary px-5 py-2 rounded-pill shadow-sm fw-bold" :disabled="isSaving" @click="saveMoodLog">
+        <button type="button" class="btn btn-primary px-5 py-2 rounded-pill shadow-sm fw-bold" :disabled="isSaving" @click="saveMoodLog">
           {{ isSaving ? 'Saving...' : isOnline ? 'Secure Save' : 'Save Offline' }}
         </button>
       </div>
@@ -34,7 +34,7 @@
             <h5 class="fw-bold mb-2">Offline Draft Queue</h5>
             <p class="text-secondary small mb-0">{{ offlineDrafts.length }} private mood check-in{{ offlineDrafts.length === 1 ? '' : 's' }} saved locally while offline.</p>
           </div>
-          <button class="btn btn-success rounded-pill px-4 fw-bold" :disabled="!isOnline || isSyncing" @click="syncOfflineDrafts">
+          <button type="button" class="btn btn-success rounded-pill px-4 fw-bold" :disabled="!isOnline || isSyncing" @click="syncOfflineDrafts">
             {{ isSyncing ? 'Syncing...' : 'Sync to Cloud' }}
           </button>
         </div>
@@ -47,16 +47,16 @@
         <p class="text-secondary small mb-4">Send your mood history as a CSV attachment to a counsellor or support contact.</p>
         <div class="row g-3 align-items-end">
           <div class="col-12 col-lg-8">
-            <label class="form-label text-secondary fw-medium">Counsellor Email</label>
-            <input v-model.trim="supportEmail" type="email" class="form-control bg-light border-0 p-3 rounded-3" placeholder="counsellor@example.org">
+            <label for="support-email" class="form-label text-secondary fw-medium">Counsellor Email</label>
+            <input id="support-email" v-model.trim="supportEmail" type="email" class="form-control bg-light border-0 p-3 rounded-3" placeholder="counsellor@example.org" autocomplete="email">
           </div>
           <div class="col-12 col-lg-4">
-            <button class="btn btn-dark w-100 py-3 rounded-3 fw-bold" :disabled="isEmailing || moodLogs.length === 0" @click="sendSupportSummary">
+            <button type="button" class="btn btn-dark w-100 py-3 rounded-3 fw-bold" :disabled="isEmailing || moodLogs.length === 0" @click="sendSupportSummary">
               {{ isEmailing ? 'Sending...' : 'Send CSV Attachment' }}
             </button>
           </div>
         </div>
-        <div v-if="emailMessage" class="text-success small fw-bold mt-3">{{ emailMessage }}</div>
+        <div v-if="emailMessage" class="text-success small fw-bold mt-3" role="status">{{ emailMessage }}</div>
       </div>
     </div>
 
@@ -64,7 +64,7 @@
       <div class="card-body p-4">
         <div class="d-flex justify-content-between align-items-center mb-4">
           <h5 class="fw-bold m-0">Personal History</h5>
-          <button class="btn btn-outline-primary btn-sm rounded-pill px-4 fw-bold" :disabled="moodLogs.length === 0" @click="exportMoodLogs">
+          <button type="button" class="btn btn-outline-primary btn-sm rounded-pill px-4 fw-bold" :disabled="moodLogs.length === 0" @click="exportMoodLogs">
             Export CSV
           </button>
         </div>

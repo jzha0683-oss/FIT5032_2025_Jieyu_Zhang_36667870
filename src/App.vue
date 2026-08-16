@@ -1,10 +1,11 @@
 <template>
   <div v-if="!isLoginPage" class="app-layout">
+    <a class="skip-link" href="#main-content">Skip to main content</a>
     <NavBar />
     <ConnectionStatus />
     
     <!-- Main content container pushes to the right of the sidebar -->
-    <main class="main-content">
+    <main id="main-content" class="main-content" tabindex="-1">
       <router-view></router-view>
     </main>
   </div>
@@ -35,6 +36,25 @@ body {
 .app-layout {
   display: flex;
   min-height: 100vh;
+}
+
+.skip-link {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 2000;
+  transform: translateY(-150%);
+  background: #0f172a;
+  color: #fff;
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-weight: 700;
+  transition: transform 0.2s ease;
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+  color: #fff;
 }
 
 /* Push content to the right of the expanded sidebar */

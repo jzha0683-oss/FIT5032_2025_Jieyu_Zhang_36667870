@@ -41,7 +41,7 @@
                 <h5 class="fw-bold mb-1">Mood Trends</h5>
                 <p class="text-secondary small mb-0">Interactive Firestore chart from your private check-ins.</p>
               </div>
-              <button class="btn btn-outline-secondary btn-sm rounded-pill px-3" @click="selectedMood = ''">All</button>
+              <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3" :aria-pressed="selectedMood === ''" @click="selectedMood = ''">All</button>
             </div>
 
             <div v-if="moodLogs.length === 0" class="bg-light rounded-3 d-flex align-items-center justify-content-center chart-empty">
@@ -51,8 +51,11 @@
               <button
                 v-for="item in moodChart"
                 :key="item.mood"
+                type="button"
                 class="chart-row"
                 :class="{ active: selectedMood === item.mood }"
+                :aria-label="`Filter mood chart by ${item.mood}, ${item.count} check-ins`"
+                :aria-pressed="selectedMood === item.mood"
                 @click="selectedMood = selectedMood === item.mood ? '' : item.mood"
               >
                 <span class="chart-label">{{ item.mood }}</span>
@@ -96,6 +99,7 @@
         <h5 class="fw-bold mb-4">Support Clinics</h5>
         <div class="table-responsive">
           <table class="table table-borderless align-middle m-0">
+            <caption class="visually-hidden">Support clinics preview</caption>
             <thead class="text-muted border-bottom">
               <tr>
                 <th class="py-3 fw-semibold">CLINIC</th>
