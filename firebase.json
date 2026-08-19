@@ -1,5 +1,6 @@
 {
   "hosting": {
+    "site": "fit5032-504403",
     "public": "dist",
     "ignore": [
       "firebase.json",
