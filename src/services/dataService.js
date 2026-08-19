@@ -166,10 +166,118 @@ export const seedDemoData = async (currentUser) => {
   const batch = writeBatch(db)
 
   const demoProfiles = [
-    { id: 'demo_user_maya', username: 'MayaCare', email: 'maya.demo@safespace.test', role: 'student', status: 'active' },
-    { id: 'demo_user_liwei', username: 'LiWei_Study', email: 'liwei.demo@safespace.test', role: 'student', status: 'active' },
-    { id: 'demo_user_sam', username: 'SamPeer', email: 'sam.demo@safespace.test', role: 'student', status: 'active' },
-    { id: 'demo_user_mentor', username: 'WellbeingMentor', email: 'mentor.demo@safespace.test', role: 'admin', status: 'active' }
+    {
+      id: 'demo_user_maya',
+      username: 'MayaCare',
+      email: 'maya.demo@safespace.test',
+      role: 'student',
+      status: 'active',
+      alias: 'Maya',
+      age: 19,
+      school: 'Monash University',
+      city: 'Melbourne',
+      country: 'Australia',
+      supportNeeds: ['exam anxiety', 'sleep routine'],
+      preferredLanguage: 'English',
+      bio: 'Trying to build steadier study routines and support others during exam periods.',
+      lastActive: formatDemoDate(daysAgo(0, 11))
+    },
+    {
+      id: 'demo_user_liwei',
+      username: 'LiWei_Study',
+      email: 'liwei.demo@safespace.test',
+      role: 'student',
+      status: 'active',
+      alias: 'Li Wei',
+      age: 21,
+      school: 'Suzhou / Melbourne exchange',
+      city: 'Suzhou',
+      country: 'China',
+      supportNeeds: ['homesickness', 'bilingual counselling'],
+      preferredLanguage: 'Mandarin / English',
+      bio: 'International student interested in bilingual wellbeing resources.',
+      lastActive: formatDemoDate(daysAgo(1, 20))
+    },
+    {
+      id: 'demo_user_sam',
+      username: 'SamPeer',
+      email: 'sam.demo@safespace.test',
+      role: 'student',
+      status: 'active',
+      alias: 'Sam',
+      age: 20,
+      school: 'Clayton campus',
+      city: 'Melbourne',
+      country: 'Australia',
+      supportNeeds: ['peer support', 'study planning'],
+      preferredLanguage: 'English',
+      bio: 'Peer supporter who likes practical, low-pressure study habits.',
+      lastActive: formatDemoDate(daysAgo(0, 9))
+    },
+    {
+      id: 'demo_user_amina',
+      username: 'AminaGlobal',
+      email: 'amina.demo@safespace.test',
+      role: 'student',
+      status: 'active',
+      alias: 'Amina',
+      age: 22,
+      school: 'International exchange program',
+      city: 'Singapore',
+      country: 'Singapore',
+      supportNeeds: ['culture shock', 'social connection'],
+      preferredLanguage: 'English',
+      bio: 'Looking for international student support resources across time zones.',
+      lastActive: formatDemoDate(daysAgo(2, 16))
+    },
+    {
+      id: 'demo_user_noah',
+      username: 'NoahNotes',
+      email: 'noah.demo@safespace.test',
+      role: 'student',
+      status: 'active',
+      alias: 'Noah',
+      age: 18,
+      school: 'London study abroad',
+      city: 'London',
+      country: 'United Kingdom',
+      supportNeeds: ['low mood', 'routine building'],
+      preferredLanguage: 'English',
+      bio: 'Uses journaling and short walks to notice mood changes.',
+      lastActive: formatDemoDate(daysAgo(3, 15))
+    },
+    {
+      id: 'demo_user_yuki',
+      username: 'YukiCalm',
+      email: 'yuki.demo@safespace.test',
+      role: 'student',
+      status: 'active',
+      alias: 'Yuki',
+      age: 23,
+      school: 'Tokyo student support network',
+      city: 'Tokyo',
+      country: 'Japan',
+      supportNeeds: ['panic symptoms', 'multilingual support'],
+      preferredLanguage: 'Japanese / English',
+      bio: 'Practises grounding strategies before crowded commutes.',
+      lastActive: formatDemoDate(daysAgo(1, 8))
+    },
+    {
+      id: 'demo_user_mentor',
+      username: 'WellbeingMentor',
+      email: 'mentor.demo@safespace.test',
+      role: 'admin',
+      status: 'active',
+      alias: 'Mentor',
+      age: 28,
+      school: 'SafeSpace support team',
+      city: 'Melbourne',
+      country: 'Australia',
+      supportNeeds: ['moderation', 'resource review'],
+      preferredLanguage: 'English',
+      bio: 'Admin demo profile for resource announcements and moderation examples.',
+      lastActive: formatDemoDate(daysAgo(0, 13))
+    }
   ]
 
   demoProfiles.forEach((profile) => {
@@ -388,7 +496,7 @@ export const seedDemoData = async (currentUser) => {
     }, { merge: true })
   })
 
-  const moodSequence = [
+  const currentUserMoodSequence = [
     ['Happy', 'Finished a study sprint and felt proud of the progress.'],
     ['Anxious', 'Worried about a deadline, used breathing exercise before sleeping.'],
     ['Low', 'Energy dipped after class, messaged a friend instead of isolating.'],
@@ -399,8 +507,8 @@ export const seedDemoData = async (currentUser) => {
     ['Happy', 'Shared something in the community and received kind replies.']
   ]
 
-  moodSequence.forEach(([mood, text], index) => {
-    const createdAtDate = daysAgo(moodSequence.length - index, 20)
+  currentUserMoodSequence.forEach(([mood, text], index) => {
+    const createdAtDate = daysAgo(currentUserMoodSequence.length - index, 20)
     batch.set(doc(db, 'moodLogs', `demo_mood_${currentUser.uid}_${index}`), {
       userId: currentUser.uid,
       username: currentUser.username,
@@ -412,6 +520,98 @@ export const seedDemoData = async (currentUser) => {
     }, { merge: true })
   })
 
+  const demoUserMoodPlans = {
+    demo_user_maya: [
+      ['Anxious', 'Felt pressure before a quiz and used a breathing timer.'],
+      ['Happy', 'Completed revision early and cooked dinner with a friend.'],
+      ['Low', 'Slept badly after scrolling too late.']
+    ],
+    demo_user_liwei: [
+      ['Low', 'Missed family in Suzhou after a long lab session.'],
+      ['Happy', 'Found a bilingual support resource and saved it.'],
+      ['Anxious', 'Worried about switching between time zones for group work.']
+    ],
+    demo_user_sam: [
+      ['Happy', 'Peer study group went smoothly today.'],
+      ['Anxious', 'A friend shared something heavy and I needed a quiet reset.'],
+      ['Happy', 'Posted a supportive reply in the community.']
+    ],
+    demo_user_amina: [
+      ['Anxious', 'First week in a new city felt overwhelming.'],
+      ['Happy', 'Joined an international student chat and felt less alone.']
+    ],
+    demo_user_noah: [
+      ['Low', 'Had a quiet day and did not want to attend class.'],
+      ['Happy', 'Took a short walk and wrote down three achievable tasks.']
+    ],
+    demo_user_yuki: [
+      ['Anxious', 'Crowded train made breathing feel tight.'],
+      ['Happy', 'Grounding technique helped before the commute home.']
+    ]
+  }
+
+  let demoMoodLogCount = currentUserMoodSequence.length
+  Object.entries(demoUserMoodPlans).forEach(([userId, moods], userIndex) => {
+    const profile = demoProfiles.find((user) => user.id === userId)
+    moods.forEach(([mood, text], moodIndex) => {
+      const createdAtDate = daysAgo(userIndex + moodIndex + 1, 12 + moodIndex)
+      demoMoodLogCount += 1
+      batch.set(doc(db, 'moodLogs', `demo_mood_${userId}_${moodIndex}`), {
+        userId,
+        username: profile.username,
+        mood,
+        text,
+        date: formatDemoDate(createdAtDate),
+        createdAtMillis: createdAtDate.getTime(),
+        createdAt: serverTimestamp()
+      }, { merge: true })
+    })
+  })
+
+  const demoRatings = [
+    ['clinic_monash_wellness', 'demo_user_maya', 'MayaCare', 5],
+    ['clinic_monash_wellness', 'demo_user_sam', 'SamPeer', 4],
+    ['clinic_suzhou_student_support', 'demo_user_liwei', 'LiWei_Study', 5],
+    ['clinic_suzhou_university_counselling', 'demo_user_liwei', 'LiWei_Study', 4],
+    ['clinic_singapore_youthline', 'demo_user_amina', 'AminaGlobal', 5],
+    ['clinic_london_student_minds', 'demo_user_noah', 'NoahNotes', 4],
+    ['clinic_tokyo_student_care', 'demo_user_yuki', 'YukiCalm', 4],
+    ['clinic_nyc_campus_care', 'demo_user_mentor', 'WellbeingMentor', 3]
+  ]
+
+  demoRatings.forEach(([clinicId, userId, username, score]) => {
+    batch.set(doc(db, 'ratings', `${clinicId}_${userId}`), {
+      clinicId,
+      userId,
+      username,
+      score,
+      updatedAt: serverTimestamp()
+    }, { merge: true })
+  })
+
+  const demoEmailRequests = [
+    {
+      id: `demo_email_${currentUser.uid}_counsellor`,
+      to: 'counsellor.demo@safespace.test',
+      subject: `SafeSpace mood summary for ${currentUser.username}`,
+      attachmentName: `safespace-mood-logs-${currentUser.username}.csv`,
+      status: 'sent',
+      createdAt: serverTimestamp()
+    },
+    {
+      id: 'demo_email_maya_support',
+      to: 'wellbeing.demo@safespace.test',
+      subject: 'SafeSpace mood summary for MayaCare',
+      attachmentName: 'safespace-mood-logs-MayaCare.csv',
+      status: 'sent',
+      createdAt: serverTimestamp()
+    }
+  ]
+
+  demoEmailRequests.forEach(({ id, ...request }) => {
+    batch.set(doc(db, 'emailRequests', id), request, { merge: true })
+  })
+
   await batch.commit()
 
   return {
@@ -419,6 +619,8 @@ export const seedDemoData = async (currentUser) => {
     clinics: clinics.length,
     resources: resources.length,
     communityPosts: posts.length,
-    moodLogs: moodSequence.length
+    moodLogs: demoMoodLogCount,
+    ratings: demoRatings.length,
+    emailRequests: demoEmailRequests.length
   }
 }

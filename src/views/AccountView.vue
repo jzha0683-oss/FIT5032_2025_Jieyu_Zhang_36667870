@@ -90,6 +90,8 @@
                   <tr>
                     <th>Anonymous ID</th>
                     <th>Email</th>
+                    <th>Profile</th>
+                    <th>Location</th>
                     <th>Role</th>
                     <th>Status</th>
                   </tr>
@@ -98,11 +100,16 @@
                   <tr v-for="user in allUsers" :key="user.id">
                     <td class="fw-bold">{{ user.username || 'N/A' }}</td>
                     <td>{{ user.email || 'N/A' }}</td>
+                    <td>
+                      <div class="fw-bold">{{ user.alias || 'N/A' }}</div>
+                      <small class="text-secondary">{{ user.school || 'No school recorded' }}</small>
+                    </td>
+                    <td>{{ [user.city, user.country].filter(Boolean).join(', ') || 'N/A' }}</td>
                     <td><span class="badge bg-dark">{{ user.role || 'student' }}</span></td>
                     <td>{{ user.status || 'active' }}</td>
                   </tr>
                   <tr v-if="allUsers.length === 0">
-                    <td colspan="4" class="text-center text-muted py-4">No users found.</td>
+                    <td colspan="6" class="text-center text-muted py-4">No users found.</td>
                   </tr>
                 </tbody>
               </table>
