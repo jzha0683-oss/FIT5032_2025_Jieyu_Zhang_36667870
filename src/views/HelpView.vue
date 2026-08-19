@@ -49,9 +49,12 @@
             <h5 class="fw-bold mb-4">Find Clinics</h5>
             <div class="mb-4">
               <label for="clinic-keyword-search" class="visually-hidden">Search clinics and keywords</label>
-              <input id="clinic-keyword-search" type="search" class="form-control bg-light border-0 rounded-pill px-4 py-3" placeholder="Search clinics, keywords...">
+              <input id="clinic-keyword-search" v-model.trim="clinicSearch" type="search" class="form-control bg-light border-0 rounded-pill px-4 py-3" placeholder="Search clinics, keywords...">
             </div>
-            <ClinicMap :clinics="clinics" />
+            <p class="text-secondary small mb-3">
+              Use the search box to narrow clinics by city, country, service type, or address. The same filtered clinics are shown on the map and in the directory.
+            </p>
+            <ClinicMap :clinics="filteredClinics" />
           </div>
         </div>
       </div>
@@ -62,13 +65,13 @@
         <div class="d-flex justify-content-between align-items-start gap-3 mb-3">
           <div>
             <h5 class="fw-bold mb-1">Clinic Directory</h5>
-            <p class="text-secondary small mb-0">Search, sort, and filter youth-friendly support services.</p>
+            <p class="text-secondary small mb-0">Search, sort, and filter youth-friendly support services. Rows include local and international clinic examples for demonstration.</p>
           </div>
           <button type="button" class="btn btn-outline-primary btn-sm rounded-pill px-4 fw-bold" :disabled="clinics.length === 0" @click="exportClinics">
             Export CSV
           </button>
         </div>
-        <InteractiveDataTable title="Clinics" :columns="clinicColumns" :rows="clinics" />
+        <InteractiveDataTable title="Clinics" :columns="clinicColumns" :rows="filteredClinics" />
       </div>
     </div>
 
@@ -77,7 +80,7 @@
         <div class="d-flex justify-content-between align-items-start gap-3 mb-3">
           <div>
             <h5 class="fw-bold mb-1">Support Resources</h5>
-            <p class="text-secondary small mb-0">Browse mental health resources and emergency support information.</p>
+            <p class="text-secondary small mb-0">Browse mental health resources and emergency support information. These are guidance links and crisis contacts, separate from clinic locations.</p>
           </div>
           <button type="button" class="btn btn-outline-primary btn-sm rounded-pill px-4 fw-bold" :disabled="resources.length === 0" @click="exportResources">
             Export CSV
@@ -109,6 +112,7 @@ const ratings = ref([])
 const currentUser = ref(null)
 const selectedClinicId = ref('')
 const userCurrentScore = ref(null)
+const clinicSearch = ref('')
 
 const clinicColumns = [
   { key: 'name', label: 'Clinic' },
@@ -127,6 +131,18 @@ const resourceColumns = [
   { key: 'url', label: 'URL' },
   { key: 'isEmergency', label: 'Emergency', boolean: true }
 ]
+
+const normalise = (value) => String(value ?? '').toLowerCase()
+
+const filteredClinics = computed(() => {
+  const needle = normalise(clinicSearch.value)
+  if (!needle) return clinics.value
+
+  return clinics.value.filter((clinic) =>
+    [clinic.name, clinic.type, clinic.suburb, clinic.address, clinic.isFree ? 'free' : 'paid', clinic.confidential ? 'confidential' : '']
+      .some((value) => normalise(value).includes(needle))
+  )
+})
 
 onMounted(async () => {
   currentUser.value = secureLoadSession('safespace_session')

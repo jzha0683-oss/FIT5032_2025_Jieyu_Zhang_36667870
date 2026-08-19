@@ -3,7 +3,6 @@ import { defineSecret } from 'firebase-functions/params'
 import { initializeApp } from 'firebase-admin/app'
 import { getFirestore } from 'firebase-admin/firestore'
 import cors from 'cors'
-import sendgrid from '@sendgrid/mail'
 
 initializeApp()
 
@@ -93,6 +92,7 @@ export const sendSupportEmail = onRequest({
     }
 
     try {
+      const { default: sendgrid } = await import('@sendgrid/mail')
       sendgrid.setApiKey(apiKey)
       await sendgrid.send({
         to,

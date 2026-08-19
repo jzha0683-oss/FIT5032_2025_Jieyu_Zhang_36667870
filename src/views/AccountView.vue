@@ -53,10 +53,16 @@
             <h5 class="fw-bold text-danger mb-2">Admin Dashboard</h5>
             <p class="text-secondary small mb-0">Firestore overview for SafeSpace operations and community health activity.</p>
           </div>
-          <button type="button" class="btn btn-outline-danger rounded-pill px-4 fw-bold" :disabled="isLoadingAdmin" @click="loadAdminDashboard">
-            {{ isLoadingAdmin ? 'Refreshing...' : 'Refresh' }}
-          </button>
+          <div class="d-flex flex-wrap gap-2">
+            <button type="button" class="btn btn-outline-danger rounded-pill px-4 fw-bold" :disabled="isLoadingAdmin" @click="loadAdminDashboard">
+              {{ isLoadingAdmin ? 'Refreshing...' : 'Refresh' }}
+            </button>
+            <button type="button" class="btn btn-danger rounded-pill px-4 fw-bold" :disabled="isSeedingDemo" @click="seedDemo">
+              {{ isSeedingDemo ? 'Seeding...' : 'Seed Demo Data' }}
+            </button>
+          </div>
         </div>
+        <div v-if="demoMessage" class="alert alert-success py-2 small fw-bold" role="status">{{ demoMessage }}</div>
 
         <div class="row g-3 mb-4">
           <div v-for="card in adminCards" :key="card.label" class="col-6 col-xl-3">
@@ -144,13 +150,15 @@ import { computed, ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { secureSave, secureLoad, secureLoadSession } from '../utils/security'
 import { logoutUser } from '../services/authService'
-import { fetchAdminDashboardStats, fetchUsers } from '../services/dataService'
+import { fetchAdminDashboardStats, fetchUsers, seedDemoData } from '../services/dataService'
 
 const router = useRouter()
 const currentUser = ref(null)
 const allUsers = ref([])
 const adminStats = ref(null)
 const isLoadingAdmin = ref(false)
+const isSeedingDemo = ref(false)
+const demoMessage = ref('')
 
 // Profile and SOS
 const profileData = ref({ alias: '', age: '', school: '', bio: '' })
@@ -207,6 +215,60 @@ const loadAdminDashboard = async () => {
     allUsers.value = users
   } finally {
     isLoadingAdmin.value = false
+  }
+}
+
+const seedDemo = async () => {
+  try {
+    isSeedingDemo.value = true
+    demoMessage.value = ''
+    const result = await seedDemoData(currentUser.value)
+    const profiles = secureLoad('safespace_profiles') || {}
+    secureSave('safespace_profiles', {
+      ...profiles,
+      [currentUser.value.username]: {
+        username: currentUser.value.username,
+        alias: 'SafeSpace Admin',
+        age: '22',
+        school: 'Monash / Suzhou exchange program',
+        bio: 'Demo administrator profile used to present moderation, dashboards, and support workflows.'
+      },
+      MayaCare: {
+        username: 'MayaCare',
+        alias: 'Maya',
+        age: '19',
+        school: 'Monash University',
+        bio: 'Trying to build steadier study routines and support others during exam periods.'
+      },
+      LiWei_Study: {
+        username: 'LiWei_Study',
+        alias: 'Li Wei',
+        age: '21',
+        school: 'Suzhou / Melbourne exchange',
+        bio: 'International student interested in bilingual wellbeing resources.'
+      },
+      SamPeer: {
+        username: 'SamPeer',
+        alias: 'Sam',
+        age: '20',
+        school: 'Clayton campus',
+        bio: 'Peer supporter who likes practical, low-pressure study habits.'
+      },
+      WellbeingMentor: {
+        username: 'WellbeingMentor',
+        alias: 'Mentor',
+        age: '28',
+        school: 'SafeSpace support team',
+        bio: 'Admin demo profile for resource announcements and moderation examples.'
+      }
+    })
+    profileData.value = secureLoad('safespace_profiles')[currentUser.value.username]
+    await loadAdminDashboard()
+    demoMessage.value = `Demo data ready: ${result.users} users, ${result.clinics} clinics, ${result.resources} resources, ${result.communityPosts} posts, ${result.moodLogs} mood logs.`
+  } catch (error) {
+    demoMessage.value = `Could not seed demo data: ${error.message}`
+  } finally {
+    isSeedingDemo.value = false
   }
 }
 

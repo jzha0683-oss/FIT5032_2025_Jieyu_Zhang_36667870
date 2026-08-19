@@ -9,7 +9,8 @@ import {
   serverTimestamp,
   setDoc,
   updateDoc,
-  where
+  where,
+  writeBatch
 } from 'firebase/firestore'
 import { db } from './firebase'
 
@@ -149,5 +150,275 @@ export const fetchAdminDashboardStats = async () => {
     ratings: ratings.size,
     emailRequests: emailRequests.size,
     roleCounts
+  }
+}
+
+const daysAgo = (days, hour = 9) => {
+  const date = new Date()
+  date.setDate(date.getDate() - days)
+  date.setHours(hour, 30, 0, 0)
+  return date
+}
+
+const formatDemoDate = (date) => date.toLocaleString()
+
+export const seedDemoData = async (currentUser) => {
+  const batch = writeBatch(db)
+
+  const demoProfiles = [
+    { id: 'demo_user_maya', username: 'MayaCare', email: 'maya.demo@safespace.test', role: 'student', status: 'active' },
+    { id: 'demo_user_liwei', username: 'LiWei_Study', email: 'liwei.demo@safespace.test', role: 'student', status: 'active' },
+    { id: 'demo_user_sam', username: 'SamPeer', email: 'sam.demo@safespace.test', role: 'student', status: 'active' },
+    { id: 'demo_user_mentor', username: 'WellbeingMentor', email: 'mentor.demo@safespace.test', role: 'admin', status: 'active' }
+  ]
+
+  demoProfiles.forEach((profile) => {
+    batch.set(doc(db, 'users', profile.id), {
+      ...profile,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp()
+    }, { merge: true })
+  })
+
+  const clinics = [
+    {
+      id: 'clinic_monash_wellness',
+      name: 'University Wellness Center',
+      type: 'Counselling',
+      suburb: 'Clayton, Australia',
+      address: '21 Campus Walk, Clayton VIC',
+      lat: -37.9105,
+      lng: 145.1362,
+      isFree: true,
+      confidential: true
+    },
+    {
+      id: 'clinic_suzhou_student_support',
+      name: 'Suzhou Student Wellbeing Clinic',
+      type: 'Youth Mental Health',
+      suburb: 'Suzhou, China',
+      address: '88 Renai Road, Suzhou Industrial Park',
+      lat: 31.2756,
+      lng: 120.7382,
+      isFree: false,
+      confidential: true
+    },
+    {
+      id: 'clinic_suzhou_university_counselling',
+      name: 'Soochow University Counselling Room',
+      type: 'University Counselling',
+      suburb: 'Suzhou, China',
+      address: '1 Shizi Street, Gusu District, Suzhou',
+      lat: 31.3092,
+      lng: 120.6205,
+      isFree: true,
+      confidential: true
+    },
+    {
+      id: 'clinic_singapore_youthline',
+      name: 'Singapore Youthline Support Hub',
+      type: 'Youth Helpline',
+      suburb: 'Singapore',
+      address: 'Somerset Road, Singapore',
+      lat: 1.3006,
+      lng: 103.8391,
+      isFree: true,
+      confidential: true
+    },
+    {
+      id: 'clinic_london_student_minds',
+      name: 'London Student Minds Drop-in',
+      type: 'Peer Support',
+      suburb: 'London, UK',
+      address: 'Bloomsbury, London',
+      lat: 51.5237,
+      lng: -0.1291,
+      isFree: true,
+      confidential: true
+    },
+    {
+      id: 'clinic_nyc_campus_care',
+      name: 'NYC Campus Care Center',
+      type: 'Crisis Counselling',
+      suburb: 'New York, USA',
+      address: 'Washington Square, New York',
+      lat: 40.7308,
+      lng: -73.9973,
+      isFree: false,
+      confidential: true
+    },
+    {
+      id: 'clinic_tokyo_student_care',
+      name: 'Tokyo Student Care Clinic',
+      type: 'Multilingual Counselling',
+      suburb: 'Tokyo, Japan',
+      address: 'Shibuya, Tokyo',
+      lat: 35.6595,
+      lng: 139.7005,
+      isFree: false,
+      confidential: true
+    }
+  ]
+
+  clinics.forEach((clinic) => {
+    batch.set(doc(db, 'clinics', clinic.id), {
+      ...clinic,
+      updatedAt: serverTimestamp()
+    }, { merge: true })
+  })
+
+  const resources = [
+    {
+      id: 'resource_headspace_exam_anxiety',
+      title: 'Managing Exam Anxiety',
+      category: 'Anxiety',
+      audience: 'Students',
+      summary: 'Short grounding strategies for stressful study periods.',
+      url: 'https://headspace.org.au/',
+      isEmergency: false
+    },
+    {
+      id: 'resource_suzhou_bilingual_support',
+      title: 'Suzhou Bilingual Counselling Guide',
+      category: 'Local Support',
+      audience: 'International students in Suzhou',
+      summary: 'A practical checklist for finding Mandarin or English-speaking support near campus.',
+      url: 'https://www.suda.edu.cn/',
+      isEmergency: false
+    },
+    {
+      id: 'resource_lifeline_au',
+      title: 'Lifeline Australia',
+      category: 'Crisis',
+      audience: 'Australia',
+      summary: '24/7 crisis support and suicide prevention service.',
+      url: 'https://www.lifeline.org.au/',
+      isEmergency: true
+    },
+    {
+      id: 'resource_samaritans_uk',
+      title: 'Samaritans UK',
+      category: 'Crisis',
+      audience: 'United Kingdom',
+      summary: 'Confidential emotional support for anyone in distress.',
+      url: 'https://www.samaritans.org/',
+      isEmergency: true
+    },
+    {
+      id: 'resource_988_us',
+      title: '988 Lifeline',
+      category: 'Crisis',
+      audience: 'United States',
+      summary: 'Free crisis support by call, text, or chat in the United States.',
+      url: 'https://988lifeline.org/',
+      isEmergency: true
+    },
+    {
+      id: 'resource_who_self_care',
+      title: 'WHO Self-care Tips',
+      category: 'Wellbeing',
+      audience: 'Global',
+      summary: 'Simple daily self-care ideas from a global health perspective.',
+      url: 'https://www.who.int/',
+      isEmergency: false
+    },
+    {
+      id: 'resource_singapore_sos',
+      title: 'SOS Singapore',
+      category: 'Crisis',
+      audience: 'Singapore',
+      summary: 'Suicide prevention and crisis support in Singapore.',
+      url: 'https://www.sos.org.sg/',
+      isEmergency: true
+    }
+  ]
+
+  resources.forEach((resource) => {
+    batch.set(doc(db, 'resources', resource.id), {
+      ...resource,
+      updatedAt: serverTimestamp()
+    }, { merge: true })
+  })
+
+  const posts = [
+    {
+      id: 'demo_post_exam_week',
+      userId: 'demo_user_maya',
+      author: 'MayaCare',
+      role: 'student',
+      text: 'Exam week has been intense, but breaking revision into 25-minute blocks helped me feel less stuck.',
+      replies: [
+        { userId: 'demo_user_sam', author: 'SamPeer', text: 'Same here. I also leave my phone in another room for one block at a time.', date: Date.now() - 86000000 },
+        { userId: 'demo_user_mentor', author: 'WellbeingMentor', text: 'Great strategy. Remember that rest is part of learning, not a reward after everything is done.', date: Date.now() - 82000000 }
+      ],
+      likes: ['demo_user_liwei', 'demo_user_sam', currentUser.uid],
+      createdAtMillis: daysAgo(1, 14).getTime()
+    },
+    {
+      id: 'demo_post_homesick_suzhou',
+      userId: 'demo_user_liwei',
+      author: 'LiWei_Study',
+      role: 'student',
+      text: 'I moved between Suzhou and Melbourne this year and felt homesick in both places. Walking near campus after dinner helped me reset.',
+      replies: [
+        { userId: 'demo_user_maya', author: 'MayaCare', text: 'That sounds familiar. Having one small routine in each city makes a big difference.', date: Date.now() - 172000000 }
+      ],
+      likes: ['demo_user_maya'],
+      createdAtMillis: daysAgo(2, 18).getTime()
+    },
+    {
+      id: 'demo_post_admin_resources',
+      userId: 'demo_user_mentor',
+      author: 'WellbeingMentor',
+      role: 'admin',
+      text: 'New clinic and resource records have been added for local and international students. Use the Help page filters to compare confidential and free options.',
+      replies: [],
+      likes: ['demo_user_maya', 'demo_user_liwei', 'demo_user_sam'],
+      createdAtMillis: daysAgo(3, 10).getTime()
+    }
+  ]
+
+  posts.forEach((post) => {
+    const createdAtDate = new Date(post.createdAtMillis)
+    batch.set(doc(db, 'communityPosts', post.id), {
+      ...post,
+      date: formatDemoDate(createdAtDate),
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp()
+    }, { merge: true })
+  })
+
+  const moodSequence = [
+    ['Happy', 'Finished a study sprint and felt proud of the progress.'],
+    ['Anxious', 'Worried about a deadline, used breathing exercise before sleeping.'],
+    ['Low', 'Energy dipped after class, messaged a friend instead of isolating.'],
+    ['Anxious', 'Presentation preparation felt heavy, made a smaller checklist.'],
+    ['Happy', 'Clinic resource search made support feel more reachable.'],
+    ['Happy', 'Had a calm morning routine and a clear plan.'],
+    ['Low', 'Missed home today, wrote a short journal note and went for a walk.'],
+    ['Happy', 'Shared something in the community and received kind replies.']
+  ]
+
+  moodSequence.forEach(([mood, text], index) => {
+    const createdAtDate = daysAgo(moodSequence.length - index, 20)
+    batch.set(doc(db, 'moodLogs', `demo_mood_${currentUser.uid}_${index}`), {
+      userId: currentUser.uid,
+      username: currentUser.username,
+      mood,
+      text,
+      date: formatDemoDate(createdAtDate),
+      createdAtMillis: createdAtDate.getTime(),
+      createdAt: serverTimestamp()
+    }, { merge: true })
+  })
+
+  await batch.commit()
+
+  return {
+    users: demoProfiles.length,
+    clinics: clinics.length,
+    resources: resources.length,
+    communityPosts: posts.length,
+    moodLogs: moodSequence.length
   }
 }

@@ -15,13 +15,13 @@ service cloud.firestore {
     }
 
     match /users/{userId} {
-      allow create: if signedIn() && request.auth.uid == userId;
+      allow create: if signedIn() && (request.auth.uid == userId || isAdmin());
       allow read, update: if signedIn() && (request.auth.uid == userId || isAdmin());
       allow delete: if isAdmin();
     }
 
     match /moodLogs/{logId} {
-      allow create: if signedIn() && request.resource.data.userId == request.auth.uid;
+      allow create: if signedIn() && (request.resource.data.userId == request.auth.uid || isAdmin());
       allow read, update, delete: if signedIn() && (resource.data.userId == request.auth.uid || isAdmin());
     }
 

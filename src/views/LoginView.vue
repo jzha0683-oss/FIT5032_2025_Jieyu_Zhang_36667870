@@ -11,18 +11,20 @@
         <input id="login-email" type="email" v-model.trim="authForm.email" class="form-control bg-light border-0 p-3 rounded-3" placeholder="student@example.com" autocomplete="email">
       </div>
       
-      <div class="mb-4">
-        <label for="login-password" class="form-label fw-medium text-secondary">Password</label>
-        <input id="login-password" type="password" v-model="authForm.password" class="form-control bg-light border-0 p-3 rounded-3" placeholder="Enter password" autocomplete="current-password">
-      </div>
-
       <!-- Register Fields -->
       <div v-if="isRegistering">
         <div class="mb-4">
           <label for="register-username" class="form-label fw-medium text-secondary">Anonymous ID (Alphanumeric only)</label>
           <input id="register-username" type="text" v-model.trim="authForm.username" class="form-control bg-light border-0 p-3 rounded-3" placeholder="Enter anonymous ID" autocomplete="username">
         </div>
+      </div>
 
+      <div class="mb-4">
+        <label for="login-password" class="form-label fw-medium text-secondary">Password</label>
+        <input id="login-password" type="password" v-model="authForm.password" class="form-control bg-light border-0 p-3 rounded-3" placeholder="Enter password" :autocomplete="isRegistering ? 'new-password' : 'current-password'">
+      </div>
+
+      <div v-if="isRegistering">
         <div class="mb-4">
           <label for="register-confirm-password" class="form-label fw-medium text-secondary">Confirm Password</label>
           <input id="register-confirm-password" type="password" v-model="authForm.confirmPassword" class="form-control bg-light border-0 p-3 rounded-3" placeholder="Re-enter password" autocomplete="new-password">

@@ -14,6 +14,9 @@
     </div>
 
     <div ref="mapElement" class="clinic-map rounded-4" role="application" aria-label="Interactive clinic map showing nearby support services"></div>
+    <p class="text-secondary small mt-2 mb-0">
+      Red numbered markers show clinics from the directory. Select a clinic above or click a marker to view details and directions.
+    </p>
 
     <div v-if="selectedClinic" class="bg-light rounded-4 p-3 mt-3">
       <h6 class="fw-bold mb-2">{{ selectedClinic.name }}</h6>
@@ -84,10 +87,18 @@ const renderMarkers = () => {
   if (!map) return
 
   markers.forEach((marker) => marker.remove())
-  markers = clinicsWithCoordinates.value.map((clinic) => {
-    const marker = L.marker([Number(clinic.lat), Number(clinic.lng)])
+  markers = clinicsWithCoordinates.value.map((clinic, index) => {
+    const marker = L.marker([Number(clinic.lat), Number(clinic.lng)], {
+      icon: L.divIcon({
+        className: 'clinic-marker',
+        html: `<span>${index + 1}</span>`,
+        iconSize: [34, 34],
+        iconAnchor: [17, 34],
+        popupAnchor: [0, -30]
+      })
+    })
       .addTo(map)
-      .bindPopup(`<strong>${clinic.name}</strong><br>${clinic.address || clinic.suburb || ''}`)
+      .bindPopup(`<strong>${clinic.name}</strong><br>${clinic.type || 'Support service'}<br>${clinic.address || clinic.suburb || ''}`)
       .on('click', () => {
         selectedClinicId.value = clinic.id
       })
@@ -154,5 +165,26 @@ watch(() => props.clinics, async () => {
   min-height: 320px;
   width: 100%;
   border: 1px solid #cbd5e1;
+}
+
+:deep(.clinic-marker) {
+  width: 34px;
+  height: 34px;
+  border-radius: 50% 50% 50% 0;
+  background: #ef4444;
+  border: 3px solid #fff;
+  color: #fff;
+  box-shadow: 0 8px 18px rgba(239, 68, 68, 0.35);
+  transform: rotate(-45deg);
+}
+
+:deep(.clinic-marker span) {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  place-items: center;
+  font-size: 0.8rem;
+  font-weight: 800;
+  transform: rotate(45deg);
 }
 </style>
