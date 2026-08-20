@@ -140,6 +140,24 @@
               <input id="profile-school" type="text" v-model="profileData.school" class="form-control bg-light border-0 p-3 rounded-3" placeholder="School: (Optional)">
             </div>
           </div>
+          <div class="row g-3 mb-4">
+            <div class="col-md-3">
+              <label for="profile-city" class="visually-hidden">Profile city</label>
+              <input id="profile-city" type="text" v-model="profileData.city" class="form-control bg-light border-0 p-3 rounded-3" placeholder="City">
+            </div>
+            <div class="col-md-3">
+              <label for="profile-country" class="visually-hidden">Profile country</label>
+              <input id="profile-country" type="text" v-model="profileData.country" class="form-control bg-light border-0 p-3 rounded-3" placeholder="Country">
+            </div>
+            <div class="col-md-3">
+              <label for="profile-language" class="visually-hidden">Preferred language</label>
+              <input id="profile-language" type="text" v-model="profileData.preferredLanguage" class="form-control bg-light border-0 p-3 rounded-3" placeholder="Language">
+            </div>
+            <div class="col-md-3">
+              <label for="profile-support-needs" class="visually-hidden">Support needs</label>
+              <input id="profile-support-needs" type="text" v-model="profileData.supportNeeds" class="form-control bg-light border-0 p-3 rounded-3" placeholder="Support needs">
+            </div>
+          </div>
           <div class="mb-4">
             <label for="profile-bio" class="visually-hidden">Profile bio</label>
             <textarea id="profile-bio" v-model="profileData.bio" class="form-control bg-light border-0 p-3 rounded-3" rows="3" placeholder="Public Bio: (No identifying details)..."></textarea>
@@ -168,7 +186,16 @@ const isSeedingDemo = ref(false)
 const demoMessage = ref('')
 
 // Profile and SOS
-const profileData = ref({ alias: '', age: '', school: '', bio: '' })
+const profileData = ref({
+  alias: '',
+  age: '',
+  school: '',
+  city: '',
+  country: '',
+  preferredLanguage: '',
+  supportNeeds: '',
+  bio: ''
+})
 const profileMessage = ref('')
 const sosUrl = ref('')
 const sosMessage = ref('')
@@ -238,6 +265,10 @@ const seedDemo = async () => {
         alias: 'SafeSpace Admin',
         age: '22',
         school: 'Monash / Suzhou exchange program',
+        city: 'Melbourne',
+        country: 'Australia',
+        supportNeeds: ['moderation demo', 'evidence collection'],
+        preferredLanguage: 'English / Mandarin',
         bio: 'Demo administrator profile used to present moderation, dashboards, and support workflows.'
       },
       MayaCare: {
@@ -245,6 +276,10 @@ const seedDemo = async () => {
         alias: 'Maya',
         age: '19',
         school: 'Monash University',
+        city: 'Melbourne',
+        country: 'Australia',
+        supportNeeds: ['exam anxiety', 'sleep routine'],
+        preferredLanguage: 'English',
         bio: 'Trying to build steadier study routines and support others during exam periods.'
       },
       LiWei_Study: {
@@ -252,6 +287,10 @@ const seedDemo = async () => {
         alias: 'Li Wei',
         age: '21',
         school: 'Suzhou / Melbourne exchange',
+        city: 'Suzhou',
+        country: 'China',
+        supportNeeds: ['homesickness', 'bilingual counselling'],
+        preferredLanguage: 'Mandarin / English',
         bio: 'International student interested in bilingual wellbeing resources.'
       },
       SamPeer: {
@@ -259,19 +298,60 @@ const seedDemo = async () => {
         alias: 'Sam',
         age: '20',
         school: 'Clayton campus',
+        city: 'Melbourne',
+        country: 'Australia',
+        supportNeeds: ['peer support', 'study planning'],
+        preferredLanguage: 'English',
         bio: 'Peer supporter who likes practical, low-pressure study habits.'
+      },
+      AminaGlobal: {
+        username: 'AminaGlobal',
+        alias: 'Amina',
+        age: '22',
+        school: 'International exchange program',
+        city: 'Singapore',
+        country: 'Singapore',
+        supportNeeds: ['culture shock', 'social connection'],
+        preferredLanguage: 'English',
+        bio: 'Looking for international student support resources across time zones.'
+      },
+      NoahNotes: {
+        username: 'NoahNotes',
+        alias: 'Noah',
+        age: '18',
+        school: 'London study abroad',
+        city: 'London',
+        country: 'United Kingdom',
+        supportNeeds: ['low mood', 'routine building'],
+        preferredLanguage: 'English',
+        bio: 'Uses journaling and short walks to notice mood changes.'
+      },
+      YukiCalm: {
+        username: 'YukiCalm',
+        alias: 'Yuki',
+        age: '23',
+        school: 'Tokyo student support network',
+        city: 'Tokyo',
+        country: 'Japan',
+        supportNeeds: ['panic symptoms', 'multilingual support'],
+        preferredLanguage: 'Japanese / English',
+        bio: 'Practises grounding strategies before crowded commutes.'
       },
       WellbeingMentor: {
         username: 'WellbeingMentor',
         alias: 'Mentor',
         age: '28',
         school: 'SafeSpace support team',
+        city: 'Melbourne',
+        country: 'Australia',
+        supportNeeds: ['moderation', 'resource review'],
+        preferredLanguage: 'English',
         bio: 'Admin demo profile for resource announcements and moderation examples.'
       }
     })
     profileData.value = secureLoad('safespace_profiles')[currentUser.value.username]
     await loadAdminDashboard()
-    demoMessage.value = `Demo data ready: ${result.users} users, ${result.clinics} clinics, ${result.resources} resources, ${result.communityPosts} posts, ${result.moodLogs} mood logs.`
+    demoMessage.value = `Demo data ready: ${result.users} users, ${result.clinics} clinics, ${result.resources} resources, ${result.communityPosts} posts, ${result.moodLogs} mood logs, ${result.ratings} ratings, ${result.emailRequests} email records.`
   } catch (error) {
     demoMessage.value = `Could not seed demo data: ${error.message}`
   } finally {

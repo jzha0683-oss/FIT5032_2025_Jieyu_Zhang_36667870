@@ -456,8 +456,9 @@ export const seedDemoData = async (currentUser) => {
       role: 'student',
       text: 'Exam week has been intense, but breaking revision into 25-minute blocks helped me feel less stuck.',
       replies: [
-        { userId: 'demo_user_sam', author: 'SamPeer', text: 'Same here. I also leave my phone in another room for one block at a time.', date: Date.now() - 86000000 },
-        { userId: 'demo_user_mentor', author: 'WellbeingMentor', text: 'Great strategy. Remember that rest is part of learning, not a reward after everything is done.', date: Date.now() - 82000000 }
+        { id: 'reply_exam_sam_focus', userId: 'demo_user_sam', author: 'SamPeer', text: 'Same here. I also leave my phone in another room for one block at a time.', date: Date.now() - 86000000 },
+        { id: 'reply_exam_mentor_rest', userId: 'demo_user_mentor', author: 'WellbeingMentor', text: 'Great strategy. Remember that rest is part of learning, not a reward after everything is done.', date: Date.now() - 82000000 },
+        { id: 'reply_exam_yuki_grounding', userId: 'demo_user_yuki', author: 'YukiCalm', text: 'I use a 5-4-3-2-1 grounding note before starting revision. It makes the first step less scary.', date: Date.now() - 79000000 }
       ],
       likes: ['demo_user_liwei', 'demo_user_sam', currentUser.uid],
       createdAtMillis: daysAgo(1, 14).getTime()
@@ -469,9 +470,10 @@ export const seedDemoData = async (currentUser) => {
       role: 'student',
       text: 'I moved between Suzhou and Melbourne this year and felt homesick in both places. Walking near campus after dinner helped me reset.',
       replies: [
-        { userId: 'demo_user_maya', author: 'MayaCare', text: 'That sounds familiar. Having one small routine in each city makes a big difference.', date: Date.now() - 172000000 }
+        { id: 'reply_suzhou_maya_routine', userId: 'demo_user_maya', author: 'MayaCare', text: 'That sounds familiar. Having one small routine in each city makes a big difference.', date: Date.now() - 172000000 },
+        { id: 'reply_suzhou_amina_timezone', userId: 'demo_user_amina', author: 'AminaGlobal', text: 'I saved two support links for different time zones so I do not feel stuck when one campus is closed.', date: Date.now() - 169000000 }
       ],
-      likes: ['demo_user_maya'],
+      likes: ['demo_user_maya', 'demo_user_amina', 'demo_user_mentor'],
       createdAtMillis: daysAgo(2, 18).getTime()
     },
     {
@@ -480,9 +482,51 @@ export const seedDemoData = async (currentUser) => {
       author: 'WellbeingMentor',
       role: 'admin',
       text: 'New clinic and resource records have been added for local and international students. Use the Help page filters to compare confidential and free options.',
-      replies: [],
+      replies: [
+        { id: 'reply_resources_liwei_bilingual', userId: 'demo_user_liwei', author: 'LiWei_Study', text: 'The bilingual counselling filter is helpful for explaining options to my family too.', date: Date.now() - 258000000 },
+        { id: 'reply_resources_noah_crisis', userId: 'demo_user_noah', author: 'NoahNotes', text: 'It is useful that emergency resources are marked clearly. I can screenshot that section for my report.', date: Date.now() - 252000000 }
+      ],
       likes: ['demo_user_maya', 'demo_user_liwei', 'demo_user_sam'],
       createdAtMillis: daysAgo(3, 10).getTime()
+    },
+    {
+      id: 'demo_post_amina_timezones',
+      userId: 'demo_user_amina',
+      author: 'AminaGlobal',
+      role: 'student',
+      text: 'Does anyone else study across time zones? I am trying to plan support contacts before late-night assignment deadlines.',
+      replies: [
+        { id: 'reply_amina_liwei_wechat', userId: 'demo_user_liwei', author: 'LiWei_Study', text: 'Yes. I keep one local campus contact and one online resource saved. It helps when Suzhou and Melbourne hours do not match.', date: Date.now() - 341000000 },
+        { id: 'reply_amina_mentor_plan', userId: 'demo_user_mentor', author: 'WellbeingMentor', text: 'Good idea. A simple plan can include preferred contact, backup hotline, and one trusted peer.', date: Date.now() - 338000000 }
+      ],
+      likes: ['demo_user_liwei', 'demo_user_noah', 'demo_user_mentor'],
+      createdAtMillis: daysAgo(4, 21).getTime()
+    },
+    {
+      id: 'demo_post_noah_low_mood',
+      userId: 'demo_user_noah',
+      author: 'NoahNotes',
+      role: 'student',
+      text: 'Low mood days are easier to explain when I can show a mood curve instead of trying to remember everything in one counselling session.',
+      replies: [
+        { id: 'reply_noah_maya_chart', userId: 'demo_user_maya', author: 'MayaCare', text: 'The chart helped me notice that poor sleep was connected with anxious days.', date: Date.now() - 431000000 },
+        { id: 'reply_noah_sam_export', userId: 'demo_user_sam', author: 'SamPeer', text: 'Exporting the CSV is a good way to prepare without sharing every detail in the app screen.', date: Date.now() - 428000000 }
+      ],
+      likes: ['demo_user_maya', 'demo_user_sam', currentUser.uid],
+      createdAtMillis: daysAgo(5, 17).getTime()
+    },
+    {
+      id: 'demo_post_yuki_commute',
+      userId: 'demo_user_yuki',
+      author: 'YukiCalm',
+      role: 'student',
+      text: 'Crowded commutes can trigger panic for me. Today I tried counting blue signs and it kept me anchored until I reached campus.',
+      replies: [
+        { id: 'reply_yuki_amina_senses', userId: 'demo_user_amina', author: 'AminaGlobal', text: 'That sensory trick works for me too. I use sounds instead of colours when the train is packed.', date: Date.now() - 515000000 },
+        { id: 'reply_yuki_mentor_resource', userId: 'demo_user_mentor', author: 'WellbeingMentor', text: 'This is a strong example of grounding. I added a global self-care resource that matches this strategy.', date: Date.now() - 511000000 }
+      ],
+      likes: ['demo_user_amina', 'demo_user_mentor', 'demo_user_liwei'],
+      createdAtMillis: daysAgo(6, 8).getTime()
     }
   ]
 

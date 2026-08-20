@@ -276,7 +276,9 @@ const sendSupportSummary = async () => {
       throw new Error(result.error || 'Email request failed')
     }
 
-    emailMessage.value = 'Support summary email sent successfully.'
+    emailMessage.value = result.messageId
+      ? `Email accepted by SendGrid. Message ID: ${result.messageId}. Check Inbox, Spam, Promotions, and SendGrid Activity.`
+      : 'Email accepted by SendGrid. Check Inbox, Spam, Promotions, and SendGrid Activity.'
   } catch (error) {
     errorMessage.value = `Could not send support email: ${error.message}`
   } finally {

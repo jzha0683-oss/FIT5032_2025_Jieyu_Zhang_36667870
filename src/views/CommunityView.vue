@@ -12,6 +12,9 @@
           <p class="mb-2"><strong>Alias:</strong> {{ activeProfile.alias || 'Anonymous' }}</p>
           <p class="mb-2"><strong>Age:</strong> {{ activeProfile.age || 'Not specified' }}</p>
           <p class="mb-2"><strong>School:</strong> {{ activeProfile.school || 'Not specified' }}</p>
+          <p class="mb-2"><strong>Location:</strong> {{ [activeProfile.city, activeProfile.country].filter(Boolean).join(', ') || 'Not specified' }}</p>
+          <p class="mb-2"><strong>Support needs:</strong> {{ formatSupportNeeds(activeProfile.supportNeeds) }}</p>
+          <p class="mb-2"><strong>Language:</strong> {{ activeProfile.preferredLanguage || 'Not specified' }}</p>
           <hr>
           <p class="text-secondary small mb-0"><strong>Bio:</strong> <br> {{ activeProfile.bio || 'This user has not written a bio yet.' }}</p>
         </div>
@@ -89,11 +92,23 @@
 
             <!-- Replies -->
             <div v-if="post.showReply" class="mt-4 bg-light p-3 rounded-3">
-              <div v-for="reply in post.replies" :key="reply.date" class="mb-3 border-bottom pb-2">
-                <span class="fw-bold text-dark small me-2 cursor-pointer" @click="openProfile(reply.author)">
-                  {{ reply.author }}:
-                </span>
-                <span class="text-secondary small" :class="{'text-decoration-line-through': reply.author === 'Cancelled Account'}">{{ reply.text }}</span>
+              <div v-for="(reply, replyIndex) in post.replies" :key="reply.id || reply.date" class="mb-3 border-bottom pb-2">
+                <div class="d-flex gap-2 align-items-start">
+                  <div class="flex-grow-1">
+                    <span class="fw-bold text-dark small me-2 cursor-pointer" @click="openProfile(reply.author)">
+                      {{ reply.author }}:
+                    </span>
+                    <span class="text-secondary small" :class="{'text-decoration-line-through': reply.author === 'Cancelled Account'}">{{ reply.text }}</span>
+                  </div>
+                  <button
+                    v-if="currentUser?.role === 'admin'"
+                    type="button"
+                    class="btn btn-sm btn-outline-danger rounded-pill px-3"
+                    @click="deleteReply(post, replyIndex)"
+                  >
+                    Delete
+                  </button>
+                </div>
               </div>
               
               <div class="d-flex gap-2 mt-2">
@@ -164,6 +179,12 @@ const sanitizeHTML = (str) => {
   return str.replace(/[&<>'"]/g, tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag))
 }
 
+const formatSupportNeeds = (needs) => {
+  if (Array.isArray(needs) && needs.length > 0) return needs.join(', ')
+  if (typeof needs === 'string' && needs.trim()) return needs
+  return 'Not specified'
+}
+
 const publishPost = async () => {
   if (!newPostText.value.trim()) return
 
@@ -195,6 +216,7 @@ const toggleLike = async (post) => {
 const submitReply = async (post) => {
   if (!post.tempReply.trim()) return
   post.replies.push({
+    id: `reply-${Date.now()}`,
     userId: currentUser.value.uid,
     author: currentUser.value.username,
     text: sanitizeHTML(post.tempReply),
@@ -209,6 +231,12 @@ const deletePost = async (id) => {
     posts.value = posts.value.filter(p => p.id !== id)
     await deleteCommunityPost(id)
   }
+}
+
+const deleteReply = async (post, replyIndex) => {
+  if (!confirm('Admin Override: Delete this reply?')) return
+  post.replies = post.replies.filter((_, index) => index !== replyIndex)
+  await updateCommunityPost(post.id, { replies: post.replies })
 }
 </script>
 

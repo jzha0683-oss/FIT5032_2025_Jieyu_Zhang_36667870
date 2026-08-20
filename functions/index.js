@@ -94,11 +94,20 @@ export const sendSupportEmail = onRequest({
     try {
       const { default: sendgrid } = await import('@sendgrid/mail')
       sendgrid.setApiKey(apiKey)
-      await sendgrid.send({
+      const [sendgridResponse] = await sendgrid.send({
         to,
-        from: fromEmail,
+        from: {
+          email: fromEmail,
+          name: 'SafeSpace Support'
+        },
+        replyTo: fromEmail,
         subject,
         text,
+        html: `<p>${text}</p><p>The CSV mood summary is attached to this email.</p>`,
+        trackingSettings: {
+          clickTracking: { enable: false, enableText: false },
+          openTracking: { enable: false }
+        },
         attachments: [
           {
             content: attachmentContent,
@@ -109,18 +118,29 @@ export const sendSupportEmail = onRequest({
         ]
       })
 
+      const messageId = sendgridResponse?.headers?.['x-message-id'] || ''
       await db.collection('emailRequests').add({
         to,
+        from: fromEmail,
         subject,
         attachmentName,
-        status: 'sent',
+        status: 'accepted',
+        sendgridStatusCode: sendgridResponse?.statusCode || 202,
+        sendgridMessageId: messageId,
         createdAt: new Date()
       })
 
-      res.status(200).json({ status: 'sent' })
+      res.status(200).json({
+        status: 'accepted',
+        messageId,
+        note: 'SendGrid accepted the email request. Check Inbox, Spam, Promotions, and SendGrid Activity for final delivery.'
+      })
     } catch (error) {
       console.error('Error sending support email:', error)
-      res.status(500).json({ error: 'Unable to send email' })
+      res.status(500).json({
+        error: 'Unable to send email',
+        detail: error.response?.body?.errors?.[0]?.message || error.message
+      })
     }
   })
 })
