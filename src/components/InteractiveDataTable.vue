@@ -40,6 +40,15 @@
           <tr v-for="row in pagedRows" :key="row.id">
             <td v-for="column in columns" :key="column.key">
               <span v-if="column.boolean">{{ row[column.key] ? 'Yes' : 'No' }}</span>
+              <a
+                v-else-if="column.url && row[column.key]"
+                :href="normaliseUrl(row[column.key])"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="link-primary text-break fw-medium"
+              >
+                Open link
+              </a>
               <span v-else>{{ row[column.key] ?? 'N/A' }}</span>
             </td>
           </tr>
@@ -88,6 +97,12 @@ const columnFilters = reactive({})
 const searchableColumns = computed(() => props.columns.filter((column) => column.searchable !== false))
 
 const normalise = (value) => String(value ?? '').toLowerCase()
+
+const normaliseUrl = (value) => {
+  const url = String(value || '').trim()
+  if (/^https?:\/\//i.test(url)) return url
+  return `https://${url}`
+}
 
 const filteredRows = computed(() => {
   const globalNeedle = normalise(globalSearch.value)

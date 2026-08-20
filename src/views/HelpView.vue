@@ -128,7 +128,7 @@ const resourceColumns = [
   { key: 'category', label: 'Category' },
   { key: 'audience', label: 'Audience' },
   { key: 'summary', label: 'Summary' },
-  { key: 'url', label: 'URL' },
+  { key: 'url', label: 'URL', url: true },
   { key: 'isEmergency', label: 'Emergency', boolean: true }
 ]
 
