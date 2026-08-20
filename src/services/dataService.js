@@ -165,6 +165,25 @@ const formatDemoDate = (date) => date.toLocaleString()
 export const seedDemoData = async (currentUser) => {
   const batch = writeBatch(db)
 
+  const currentUserProfile = {
+    username: currentUser.username,
+    email: currentUser.email || 'admin.demo@safespace.test',
+    role: currentUser.role || 'admin',
+    status: 'active',
+    alias: 'SafeSpace Admin',
+    age: 22,
+    school: 'Monash / Suzhou exchange program',
+    city: 'Melbourne',
+    country: 'Australia',
+    supportNeeds: ['moderation demo', 'evidence collection', 'Firebase presentation'],
+    preferredLanguage: 'English / Mandarin',
+    timeZone: 'AEST / CST',
+    wellbeingGoal: 'Demonstrate privacy, moderation, dashboard, and support-sharing workflows clearly.',
+    trustedSupport: 'SafeSpace admin dashboard and assignment evidence checklist',
+    bio: 'Demo administrator profile used to present moderation, dashboards, community safety, and support workflows.',
+    lastActive: formatDemoDate(daysAgo(0, 14))
+  }
+
   const demoProfiles = [
     {
       id: 'demo_user_maya',
@@ -179,6 +198,9 @@ export const seedDemoData = async (currentUser) => {
       country: 'Australia',
       supportNeeds: ['exam anxiety', 'sleep routine'],
       preferredLanguage: 'English',
+      timeZone: 'AEST',
+      wellbeingGoal: 'Keep revision sustainable without losing sleep.',
+      trustedSupport: 'University counselling and peer study group',
       bio: 'Trying to build steadier study routines and support others during exam periods.',
       lastActive: formatDemoDate(daysAgo(0, 11))
     },
@@ -195,6 +217,9 @@ export const seedDemoData = async (currentUser) => {
       country: 'China',
       supportNeeds: ['homesickness', 'bilingual counselling'],
       preferredLanguage: 'Mandarin / English',
+      timeZone: 'CST / AEST',
+      wellbeingGoal: 'Balance exchange study, family contact, and bilingual help-seeking.',
+      trustedSupport: 'Bilingual counsellor and international student advisor',
       bio: 'International student interested in bilingual wellbeing resources.',
       lastActive: formatDemoDate(daysAgo(1, 20))
     },
@@ -211,6 +236,9 @@ export const seedDemoData = async (currentUser) => {
       country: 'Australia',
       supportNeeds: ['peer support', 'study planning'],
       preferredLanguage: 'English',
+      timeZone: 'AEST',
+      wellbeingGoal: 'Support peers without taking on more than one student can carry.',
+      trustedSupport: 'Peer support lead and campus wellbeing mentor',
       bio: 'Peer supporter who likes practical, low-pressure study habits.',
       lastActive: formatDemoDate(daysAgo(0, 9))
     },
@@ -227,6 +255,9 @@ export const seedDemoData = async (currentUser) => {
       country: 'Singapore',
       supportNeeds: ['culture shock', 'social connection'],
       preferredLanguage: 'English',
+      timeZone: 'SGT',
+      wellbeingGoal: 'Build routines that work across campus and home time zones.',
+      trustedSupport: 'International student network and online support chat',
       bio: 'Looking for international student support resources across time zones.',
       lastActive: formatDemoDate(daysAgo(2, 16))
     },
@@ -243,6 +274,9 @@ export const seedDemoData = async (currentUser) => {
       country: 'United Kingdom',
       supportNeeds: ['low mood', 'routine building'],
       preferredLanguage: 'English',
+      timeZone: 'GMT',
+      wellbeingGoal: 'Use mood records to prepare honestly for counselling appointments.',
+      trustedSupport: 'Student Minds drop-in and trusted flatmate',
       bio: 'Uses journaling and short walks to notice mood changes.',
       lastActive: formatDemoDate(daysAgo(3, 15))
     },
@@ -259,6 +293,9 @@ export const seedDemoData = async (currentUser) => {
       country: 'Japan',
       supportNeeds: ['panic symptoms', 'multilingual support'],
       preferredLanguage: 'Japanese / English',
+      timeZone: 'JST',
+      wellbeingGoal: 'Practise grounding skills before crowded public transport.',
+      trustedSupport: 'Multilingual student care clinic',
       bio: 'Practises grounding strategies before crowded commutes.',
       lastActive: formatDemoDate(daysAgo(1, 8))
     },
@@ -275,6 +312,9 @@ export const seedDemoData = async (currentUser) => {
       country: 'Australia',
       supportNeeds: ['moderation', 'resource review'],
       preferredLanguage: 'English',
+      timeZone: 'AEST',
+      wellbeingGoal: 'Keep community support safe, respectful, and evidence-ready for demo review.',
+      trustedSupport: 'SafeSpace admin dashboard and moderation logs',
       bio: 'Admin demo profile for resource announcements and moderation examples.',
       lastActive: formatDemoDate(daysAgo(0, 13))
     }
@@ -287,6 +327,14 @@ export const seedDemoData = async (currentUser) => {
       updatedAt: serverTimestamp()
     }, { merge: true })
   })
+
+  if (currentUser?.uid) {
+    batch.set(doc(db, 'users', currentUser.uid), {
+      ...currentUserProfile,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp()
+    }, { merge: true })
+  }
 
   const clinics = [
     {
@@ -527,6 +575,59 @@ export const seedDemoData = async (currentUser) => {
       ],
       likes: ['demo_user_amina', 'demo_user_mentor', 'demo_user_liwei'],
       createdAtMillis: daysAgo(6, 8).getTime()
+    },
+    {
+      id: 'demo_post_sam_boundary',
+      userId: 'demo_user_sam',
+      author: 'SamPeer',
+      role: 'student',
+      text: 'I like helping friends, but today I realised I need boundaries too. I suggested a counsellor appointment instead of trying to solve everything myself.',
+      replies: [
+        { id: 'reply_boundary_mentor', userId: 'demo_user_mentor', author: 'WellbeingMentor', text: 'That is a healthy peer-support boundary. Helping someone connect with professional support is still support.', date: Date.now() - 598000000 },
+        { id: 'reply_boundary_maya', userId: 'demo_user_maya', author: 'MayaCare', text: 'I needed this reminder. Sometimes I feel guilty for not replying instantly.', date: Date.now() - 592000000 },
+        { id: 'reply_boundary_noah', userId: 'demo_user_noah', author: 'NoahNotes', text: 'A delayed thoughtful reply is often better than an exhausted immediate one.', date: Date.now() - 588000000 }
+      ],
+      likes: ['demo_user_maya', 'demo_user_noah', 'demo_user_mentor', currentUser.uid],
+      createdAtMillis: daysAgo(7, 19).getTime()
+    },
+    {
+      id: 'demo_post_maya_sleep',
+      userId: 'demo_user_maya',
+      author: 'MayaCare',
+      role: 'student',
+      text: 'My mood chart showed that two short nights in a row made anxiety spike. I am going to screenshot the curve for my support plan.',
+      replies: [
+        { id: 'reply_sleep_liwei', userId: 'demo_user_liwei', author: 'LiWei_Study', text: 'The curve makes patterns easier to explain than a long paragraph.', date: Date.now() - 681000000 },
+        { id: 'reply_sleep_yuki', userId: 'demo_user_yuki', author: 'YukiCalm', text: 'I also noticed sleep affects panic symptoms the next morning.', date: Date.now() - 676000000 }
+      ],
+      likes: ['demo_user_liwei', 'demo_user_yuki', 'demo_user_sam'],
+      createdAtMillis: daysAgo(8, 22).getTime()
+    },
+    {
+      id: 'demo_post_liwei_family',
+      userId: 'demo_user_liwei',
+      author: 'LiWei_Study',
+      role: 'student',
+      text: 'I found it easier to talk with family after translating “confidential counselling” into simpler words. Language really changes whether support feels safe.',
+      replies: [
+        { id: 'reply_family_amina', userId: 'demo_user_amina', author: 'AminaGlobal', text: 'Yes, explaining confidentiality in plain language helps parents understand why the service matters.', date: Date.now() - 769000000 },
+        { id: 'reply_family_mentor', userId: 'demo_user_mentor', author: 'WellbeingMentor', text: 'This is exactly why bilingual resource notes are useful in the Help section.', date: Date.now() - 764000000 }
+      ],
+      likes: ['demo_user_amina', 'demo_user_mentor', 'demo_user_yuki'],
+      createdAtMillis: daysAgo(9, 12).getTime()
+    },
+    {
+      id: 'demo_post_mentor_moderation',
+      userId: 'demo_user_mentor',
+      author: 'WellbeingMentor',
+      role: 'admin',
+      text: 'Moderator note: replies can now be removed individually when a comment becomes unsafe, while the original supportive post remains visible.',
+      replies: [
+        { id: 'reply_moderation_sam', userId: 'demo_user_sam', author: 'SamPeer', text: 'That makes the community feel safer without deleting helpful context.', date: Date.now() - 852000000 },
+        { id: 'reply_moderation_noah', userId: 'demo_user_noah', author: 'NoahNotes', text: 'This is a good admin demo step for the presentation.', date: Date.now() - 846000000 }
+      ],
+      likes: ['demo_user_sam', 'demo_user_noah', 'demo_user_maya', currentUser.uid],
+      createdAtMillis: daysAgo(10, 10).getTime()
     }
   ]
 
@@ -659,7 +760,7 @@ export const seedDemoData = async (currentUser) => {
   await batch.commit()
 
   return {
-    users: demoProfiles.length,
+    users: demoProfiles.length + (currentUser?.uid ? 1 : 0),
     clinics: clinics.length,
     resources: resources.length,
     communityPosts: posts.length,

@@ -200,6 +200,128 @@ const profileMessage = ref('')
 const sosUrl = ref('')
 const sosMessage = ref('')
 
+const buildDemoProfiles = (session) => ({
+  [session.username]: {
+    username: session.username,
+    alias: 'SafeSpace Admin',
+    age: '22',
+    school: 'Monash / Suzhou exchange program',
+    city: 'Melbourne',
+    country: 'Australia',
+    supportNeeds: 'moderation demo, evidence collection, Firebase presentation',
+    preferredLanguage: 'English / Mandarin',
+    timeZone: 'AEST / CST',
+    wellbeingGoal: 'Demonstrate privacy, moderation, dashboard, and support-sharing workflows clearly.',
+    trustedSupport: 'SafeSpace admin dashboard and assignment evidence checklist',
+    bio: 'Demo administrator profile used to present moderation, dashboards, community safety, and support workflows.'
+  },
+  MayaCare: {
+    username: 'MayaCare',
+    alias: 'Maya',
+    age: '19',
+    school: 'Monash University',
+    city: 'Melbourne',
+    country: 'Australia',
+    supportNeeds: 'exam anxiety, sleep routine',
+    preferredLanguage: 'English',
+    timeZone: 'AEST',
+    wellbeingGoal: 'Keep revision sustainable without losing sleep.',
+    trustedSupport: 'University counselling and peer study group',
+    bio: 'Trying to build steadier study routines and support others during exam periods.'
+  },
+  LiWei_Study: {
+    username: 'LiWei_Study',
+    alias: 'Li Wei',
+    age: '21',
+    school: 'Suzhou / Melbourne exchange',
+    city: 'Suzhou',
+    country: 'China',
+    supportNeeds: 'homesickness, bilingual counselling',
+    preferredLanguage: 'Mandarin / English',
+    timeZone: 'CST / AEST',
+    wellbeingGoal: 'Balance exchange study, family contact, and bilingual help-seeking.',
+    trustedSupport: 'Bilingual counsellor and international student advisor',
+    bio: 'International student interested in bilingual wellbeing resources.'
+  },
+  SamPeer: {
+    username: 'SamPeer',
+    alias: 'Sam',
+    age: '20',
+    school: 'Clayton campus',
+    city: 'Melbourne',
+    country: 'Australia',
+    supportNeeds: 'peer support, study planning',
+    preferredLanguage: 'English',
+    timeZone: 'AEST',
+    wellbeingGoal: 'Support peers without taking on more than one student can carry.',
+    trustedSupport: 'Peer support lead and campus wellbeing mentor',
+    bio: 'Peer supporter who likes practical, low-pressure study habits.'
+  },
+  AminaGlobal: {
+    username: 'AminaGlobal',
+    alias: 'Amina',
+    age: '22',
+    school: 'International exchange program',
+    city: 'Singapore',
+    country: 'Singapore',
+    supportNeeds: 'culture shock, social connection',
+    preferredLanguage: 'English',
+    timeZone: 'SGT',
+    wellbeingGoal: 'Build routines that work across campus and home time zones.',
+    trustedSupport: 'International student network and online support chat',
+    bio: 'Looking for international student support resources across time zones.'
+  },
+  NoahNotes: {
+    username: 'NoahNotes',
+    alias: 'Noah',
+    age: '18',
+    school: 'London study abroad',
+    city: 'London',
+    country: 'United Kingdom',
+    supportNeeds: 'low mood, routine building',
+    preferredLanguage: 'English',
+    timeZone: 'GMT',
+    wellbeingGoal: 'Use mood records to prepare honestly for counselling appointments.',
+    trustedSupport: 'Student Minds drop-in and trusted flatmate',
+    bio: 'Uses journaling and short walks to notice mood changes.'
+  },
+  YukiCalm: {
+    username: 'YukiCalm',
+    alias: 'Yuki',
+    age: '23',
+    school: 'Tokyo student support network',
+    city: 'Tokyo',
+    country: 'Japan',
+    supportNeeds: 'panic symptoms, multilingual support',
+    preferredLanguage: 'Japanese / English',
+    timeZone: 'JST',
+    wellbeingGoal: 'Practise grounding skills before crowded public transport.',
+    trustedSupport: 'Multilingual student care clinic',
+    bio: 'Practises grounding strategies before crowded commutes.'
+  },
+  WellbeingMentor: {
+    username: 'WellbeingMentor',
+    alias: 'Mentor',
+    age: '28',
+    school: 'SafeSpace support team',
+    city: 'Melbourne',
+    country: 'Australia',
+    supportNeeds: 'moderation, resource review',
+    preferredLanguage: 'English',
+    timeZone: 'AEST',
+    wellbeingGoal: 'Keep community support safe, respectful, and evidence-ready for demo review.',
+    trustedSupport: 'SafeSpace admin dashboard and moderation logs',
+    bio: 'Admin demo profile for resource announcements and moderation examples.'
+  }
+})
+
+const mergeProfileDefaults = (defaults, saved = {}) =>
+  Object.entries(defaults).reduce((profile, [key, value]) => {
+    const savedValue = saved[key]
+    profile[key] = savedValue === '' || savedValue === undefined || savedValue === null ? value : savedValue
+    return profile
+  }, {})
+
 onMounted(async () => {
   const session = secureLoadSession('safespace_session')
   if (session) {
@@ -211,7 +333,16 @@ onMounted(async () => {
 
     // Load Profile
     const profiles = secureLoad('safespace_profiles') || {}
-    if (profiles[session.username]) {
+    if (session.role === 'admin') {
+      const demoProfiles = buildDemoProfiles(session)
+      const completedProfile = mergeProfileDefaults(demoProfiles[session.username], profiles[session.username])
+      secureSave('safespace_profiles', {
+        ...profiles,
+        ...demoProfiles,
+        [session.username]: completedProfile
+      })
+      profileData.value = completedProfile
+    } else if (profiles[session.username]) {
       profileData.value = profiles[session.username]
     }
 
@@ -260,94 +391,7 @@ const seedDemo = async () => {
     const profiles = secureLoad('safespace_profiles') || {}
     secureSave('safespace_profiles', {
       ...profiles,
-      [currentUser.value.username]: {
-        username: currentUser.value.username,
-        alias: 'SafeSpace Admin',
-        age: '22',
-        school: 'Monash / Suzhou exchange program',
-        city: 'Melbourne',
-        country: 'Australia',
-        supportNeeds: ['moderation demo', 'evidence collection'],
-        preferredLanguage: 'English / Mandarin',
-        bio: 'Demo administrator profile used to present moderation, dashboards, and support workflows.'
-      },
-      MayaCare: {
-        username: 'MayaCare',
-        alias: 'Maya',
-        age: '19',
-        school: 'Monash University',
-        city: 'Melbourne',
-        country: 'Australia',
-        supportNeeds: ['exam anxiety', 'sleep routine'],
-        preferredLanguage: 'English',
-        bio: 'Trying to build steadier study routines and support others during exam periods.'
-      },
-      LiWei_Study: {
-        username: 'LiWei_Study',
-        alias: 'Li Wei',
-        age: '21',
-        school: 'Suzhou / Melbourne exchange',
-        city: 'Suzhou',
-        country: 'China',
-        supportNeeds: ['homesickness', 'bilingual counselling'],
-        preferredLanguage: 'Mandarin / English',
-        bio: 'International student interested in bilingual wellbeing resources.'
-      },
-      SamPeer: {
-        username: 'SamPeer',
-        alias: 'Sam',
-        age: '20',
-        school: 'Clayton campus',
-        city: 'Melbourne',
-        country: 'Australia',
-        supportNeeds: ['peer support', 'study planning'],
-        preferredLanguage: 'English',
-        bio: 'Peer supporter who likes practical, low-pressure study habits.'
-      },
-      AminaGlobal: {
-        username: 'AminaGlobal',
-        alias: 'Amina',
-        age: '22',
-        school: 'International exchange program',
-        city: 'Singapore',
-        country: 'Singapore',
-        supportNeeds: ['culture shock', 'social connection'],
-        preferredLanguage: 'English',
-        bio: 'Looking for international student support resources across time zones.'
-      },
-      NoahNotes: {
-        username: 'NoahNotes',
-        alias: 'Noah',
-        age: '18',
-        school: 'London study abroad',
-        city: 'London',
-        country: 'United Kingdom',
-        supportNeeds: ['low mood', 'routine building'],
-        preferredLanguage: 'English',
-        bio: 'Uses journaling and short walks to notice mood changes.'
-      },
-      YukiCalm: {
-        username: 'YukiCalm',
-        alias: 'Yuki',
-        age: '23',
-        school: 'Tokyo student support network',
-        city: 'Tokyo',
-        country: 'Japan',
-        supportNeeds: ['panic symptoms', 'multilingual support'],
-        preferredLanguage: 'Japanese / English',
-        bio: 'Practises grounding strategies before crowded commutes.'
-      },
-      WellbeingMentor: {
-        username: 'WellbeingMentor',
-        alias: 'Mentor',
-        age: '28',
-        school: 'SafeSpace support team',
-        city: 'Melbourne',
-        country: 'Australia',
-        supportNeeds: ['moderation', 'resource review'],
-        preferredLanguage: 'English',
-        bio: 'Admin demo profile for resource announcements and moderation examples.'
-      }
+      ...buildDemoProfiles(currentUser.value)
     })
     profileData.value = secureLoad('safespace_profiles')[currentUser.value.username]
     await loadAdminDashboard()

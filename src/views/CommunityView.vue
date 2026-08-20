@@ -15,6 +15,9 @@
           <p class="mb-2"><strong>Location:</strong> {{ [activeProfile.city, activeProfile.country].filter(Boolean).join(', ') || 'Not specified' }}</p>
           <p class="mb-2"><strong>Support needs:</strong> {{ formatSupportNeeds(activeProfile.supportNeeds) }}</p>
           <p class="mb-2"><strong>Language:</strong> {{ activeProfile.preferredLanguage || 'Not specified' }}</p>
+          <p class="mb-2"><strong>Time zone:</strong> {{ activeProfile.timeZone || 'Not specified' }}</p>
+          <p class="mb-2"><strong>Wellbeing goal:</strong> {{ activeProfile.wellbeingGoal || 'Not specified' }}</p>
+          <p class="mb-2"><strong>Trusted support:</strong> {{ activeProfile.trustedSupport || 'Not specified' }}</p>
           <hr>
           <p class="text-secondary small mb-0"><strong>Bio:</strong> <br> {{ activeProfile.bio || 'This user has not written a bio yet.' }}</p>
         </div>
